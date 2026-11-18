@@ -1,4 +1,4 @@
-const API_BASE = "https://billing-software-lz6g.onrender.com/api";
+const API_BASE = "https://billing-software-lz6g.onrender.com";
 
 function clearSession() {
   localStorage.removeItem("token");
@@ -8,6 +8,7 @@ function clearSession() {
 
 export async function api(path, options = {}) {
   const token = localStorage.getItem("token");
+
   const headers = {
     "Content-Type": "application/json",
     ...(options.headers || {}),
@@ -24,6 +25,7 @@ export async function api(path, options = {}) {
 
   if (response.status === 401 && !path.includes("/login")) {
     clearSession();
+
     if (window.location.pathname !== "/login") {
       window.location.href = "/login";
     }
