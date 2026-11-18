@@ -9,9 +9,16 @@ async function start() {
     try {
         await sequelize.authenticate();
         console.log('Database connected');
-        app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+        // Create missing tables from Sequelize models
+        await sequelize.sync();
+        console.log('Database tables synchronized');
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
     } catch (error) {
-        console.error('Unable to connect to the database:', error.message);
+        console.error('Unable to start server:', error);
         process.exit(1);
     }
 }
