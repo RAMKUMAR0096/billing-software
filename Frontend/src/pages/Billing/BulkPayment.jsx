@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
-import vete from "../../assets/vete.png";
+import vete from "../../assets/Vete.png";
 import "./BulkPayment.css";
 
 const COMPANY = {
