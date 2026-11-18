@@ -1,0 +1,215 @@
+.billing-page {
+  padding: 20px;
+}
+
+/* Header */
+
+.billing-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.billing-top h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.add-bill-button {
+  padding: 9px 20px;
+  border: none;
+  background: #0ea5d9;
+  color: white;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.add-bill-button:hover {
+  background: #0284c7;
+}
+
+/* Search */
+
+.billing-search {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.search-field label,
+.date-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.search-field input,
+.date-field input {
+  width: 100%;
+  height: 38px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  background: white;
+}
+
+/* Table */
+
+.billing-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.billing-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.billing-table th {
+  background: #f1f1f1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: left;
+  font-size: 14px;
+}
+
+.billing-table td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.billing-table tbody tr:hover {
+  background: #fafafa;
+}
+
+/* No data */
+
+.no-bills {
+  text-align: center;
+  padding: 20px !important;
+  color: #666;
+}
+
+/* Action */
+
+.action-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ccc;
+  background: white;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.action-button:hover {
+  background: #f1f1f1;
+}
+
+/* Pagination */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin-top: 20px;
+}
+
+.pagination button {
+  padding: 7px 12px;
+  border: 1px solid #ccc;
+  background: white;
+  cursor: pointer;
+}
+
+.pagination button:hover {
+  background: #f1f1f1;
+}
+
+.pagination .active-page {
+  background: #0ea5d9;
+  color: white;
+  border-color: #0ea5d9;
+}
+
+.pagination span {
+  padding: 0 5px;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+  .billing-page {
+    padding: 15px;
+  }
+
+  .billing-top {
+    align-items: flex-start;
+  }
+
+  .billing-search {
+    grid-template-columns: 1fr;
+  }
+
+  .billing-table {
+    min-width: 850px;
+  }
+}
+
+/* Action */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.action-button {
+  padding: 7px 5px;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  min-width: 65px;
+  text-align: center;
+}
+
+.action-button:hover {
+  background: #f5f5f5;
+}
+
+.billing-table th:last-child,
+.billing-table td:last-child {
+  min-width: 230px;
+  width: 235px;
+}
+/* Make tables scrollable horizontally on smaller screens */
+.table-container, .billing-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Responsive grid and layout adjustments */
+@media screen and (max-width: 768px) {
+  /* Stack sidebar or adjust container padding */
+  .app-container {
+    flex-direction: column;
+  }
+  
+  /* Adjust form fields to stack vertically */
+  form {
+    width: 100% !important;
+  }
+  
+  .receipt-container {
+    padding: 10px !important;
+  }
+}

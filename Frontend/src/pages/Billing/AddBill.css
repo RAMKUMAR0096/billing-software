@@ -1,0 +1,372 @@
+
+.add-bill-page {
+  padding: 20px;
+  color: #222;
+  box-sizing: border-box;
+}
+
+/* Header */
+.add-bill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.add-bill-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.add-bill-header p {
+  margin: 5px 0;
+  color: #666;
+}
+
+.breadcrumb {
+  margin-bottom: 6px;
+  color: #666;
+  font-size: 14px;
+}
+
+.breadcrumb span {
+  padding: 0 8px;
+  color: #999;
+}
+
+.back-button {
+  padding: 8px 18px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: #f5f5f5;
+}
+
+/* Cards */
+.bill-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: white;
+  box-sizing: border-box;
+}
+
+.bill-card h2 {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+/* Bill information */
+.bill-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-field {
+  min-width: 0;
+  position: relative;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.form-field > input {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.form-field > input:focus,
+.product-table input:focus,
+.product-table select:focus {
+  outline: none;
+  border-color: #0ea5d9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 217, 0.12);
+}
+
+.customer-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.customer-label-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* Customer and product search dropdowns */
+.customer-dropdown,
+.product-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.customer-dropdown li,
+.product-dropdown li {
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.customer-dropdown li:last-child,
+.product-dropdown li:last-child {
+  border-bottom: none;
+}
+
+.customer-dropdown li:hover,
+.product-dropdown li:hover {
+  background: #f0f9ff;
+}
+
+.product-dropdown li strong {
+  color: #222;
+}
+
+/* Product section */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.add-product-button {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  background: #0ea5d9;
+  color: white;
+  cursor: pointer;
+}
+
+.add-product-button:hover {
+  background: #0284c7;
+}
+
+/* Product table */
+.product-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.product-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.product-table th {
+  background: #f1f5f9;
+  padding: 11px 10px;
+  border: 1px solid #ddd;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.product-table td {
+  position: relative;
+  padding: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.product-table input,
+.product-table select {
+  width: 100%;
+  min-width: 65px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 6px;
+  background: #fff;
+  color: #222;
+}
+
+.product-table input:disabled {
+  background: #f3f4f6;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.product-table input[readonly] {
+  background: #f0f9ff;
+  font-weight: 600;
+}
+
+.product-table td:nth-last-child(2) {
+  min-width: 105px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.bill-summary .summary-row input {
+  width: 150px;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: right;
+}
+.remove-button {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 4px;
+  background: #dc3545;
+  color: white;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.remove-button:hover {
+  background: #bb2d3b;
+}
+
+/* Billing summary — GST-free */
+.bill-summary {
+  width: 320px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-top: 20px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+}
+
+.grand-total {
+  margin-top: 4px;
+  border-top: 1px solid #ddd;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* Buttons */
+.form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel-button,
+.save-button {
+  padding: 10px 22px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.cancel-button {
+  border: 1px solid #ccc;
+  background: white;
+  color: #333;
+}
+
+.cancel-button:hover {
+  background: #f5f5f5;
+}
+
+.save-button {
+  border: none;
+  background: #0ea5d9;
+  color: white;
+}
+
+.save-button:hover {
+  background: #0284c7;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .bill-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bill-card {
+    padding: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 500px) {
+  .add-bill-page {
+    padding: 10px;
+  }
+
+  .add-bill-header {
+    align-items: flex-start;
+  }
+
+  .add-bill-header h1 {
+    font-size: 20px;
+  }
+
+  .bill-info-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .bill-card {
+    padding: 12px;
+  }
+
+  .bill-summary {
+    width: 100%;
+  }
+
+  .form-buttons {
+    flex-direction: column;
+  }
+
+  .form-buttons button {
+    width: 100%;
+  }
+}

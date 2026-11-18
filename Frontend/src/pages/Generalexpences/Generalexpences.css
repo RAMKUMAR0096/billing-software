@@ -1,0 +1,390 @@
+
+.ge-page {
+  padding: 22px;
+  min-height: 100%;
+  background: #fff;
+  color: #344054;
+  font-family: Arial, sans-serif;
+}
+
+
+/* TDS fields */
+.ge-form-grid input[readonly] {
+  background: #f5f8fc;
+  color: #344054;
+  font-weight: 600;
+}
+
+.ge-form-summary .ge-summary-tds strong {
+  color: #b54708;
+}
+
+.ge-form-summary .ge-summary-net strong {
+  color: #067647;
+}
+
+.ge-form-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* TDS columns */
+.ge-table th,
+.ge-table td {
+  white-space: nowrap;
+}
+
+.ge-table td:nth-child(5),
+.ge-table td:nth-child(6),
+.ge-table td:nth-child(7) {
+  font-variant-numeric: tabular-nums;
+}
+
+.ge-header,
+.ge-header-actions,
+.ge-filters,
+.ge-table-footer,
+.ge-modal-header,
+.ge-modal-actions,
+.ge-form-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ge-header {
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.ge-header h1 {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 6px;
+  color: #4a5568;
+}
+
+.ge-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #8993a4;
+}
+
+.ge-header-actions {
+  flex-wrap: wrap;
+}
+
+.ge-header-actions input {
+  width: 185px;
+  height: 38px;
+  box-sizing: border-box;
+  border: 1px solid #cbd3df;
+  border-radius: 20px;
+  padding: 0 14px;
+}
+
+.ge-add-button {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  background: #0845e8;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ge-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  align-items: end;
+  gap: 24px;
+  margin: 0 0 40px;
+}
+
+.ge-filters label,
+.ge-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ge-filters input,
+.ge-filters select,
+.ge-form-grid input,
+.ge-form-grid select,
+.ge-form-grid textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #d0d5dd;
+  border-radius: 9px;
+  padding: 10px;
+  background: #fff;
+  color: #344054;
+  font: inherit;
+  font-weight: 400;
+}
+
+.ge-filters input,
+.ge-filters select {
+  height: 40px;
+}
+
+.ge-table-card {
+  border: 1px solid #e4e7ec;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ge-table-scroll {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.ge-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ge-table th {
+  background: #f0f1f3;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ge-table th,
+.ge-table td {
+  border: 1px solid #d0d0d0;
+  padding: 12px 9px;
+  vertical-align: middle;
+}
+
+.ge-table tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+.ge-table td {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+.ge-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 14px;
+  background: #eef2f7;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ge-status.approved {
+  background: #e5f7ed;
+  color: #16834b;
+}
+
+.ge-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ge-row-actions button {
+  border: 0;
+  padding: 2px;
+  background: transparent;
+  color: #475467;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.ge-empty {
+  text-align: center;
+  color: #8993a4;
+  padding: 35px !important;
+}
+
+.ge-table-footer {
+  justify-content: flex-start;
+  padding: 12px 16px;
+  border-top: 1px solid #e4e7ec;
+  color: #7b8493;
+  font-size: 12px;
+}
+
+.ge-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgb(16 24 40 / 45%);
+}
+
+.ge-modal {
+  width: min(1250px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 15px 50px rgb(0 0 0 / 20%);
+}
+
+.ge-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 14px 22px;
+  background: #08749b;
+  color: #fff;
+}
+
+.ge-modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.ge-modal-header button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.ge-modal form {
+  padding: 22px;
+}
+
+.ge-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px 24px;
+}
+
+.ge-form-grid input,
+.ge-form-grid select {
+  height: 40px;
+}
+
+.ge-form-grid input:disabled {
+  background: #f8f9fb;
+  color: #667085;
+}
+
+.ge-form-grid textarea {
+  resize: vertical;
+}
+
+.ge-full-width {
+  grid-column: 1 / -1;
+}
+
+.ge-form-summary {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 25px;
+  padding: 15px;
+  border-radius: 7px;
+  background: #f5f8fc;
+  font-size: 13px;
+}
+
+.ge-modal-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.ge-modal-actions button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ge-primary-button {
+  background: #087da7;
+  color: white;
+}
+
+.ge-secondary-button {
+  background: #edf1f7;
+  color: #344054;
+}
+
+@media (max-width: 900px) {
+  .ge-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ge-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .ge-page {
+    padding: 12px;
+  }
+
+  .ge-filters,
+  .ge-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ge-full-width {
+    grid-column: auto;
+  }
+
+  .ge-header-actions,
+  .ge-header-actions input {
+    width: 100%;
+  }
+
+  .ge-add-button {
+    flex-shrink: 0;
+  }
+
+  .ge-modal form {
+    padding: 14px;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .ge-modal,
+  .ge-modal * {
+    visibility: visible;
+  }
+
+  .ge-modal {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .ge-modal-actions,
+  .ge-modal-header button {
+    display: none;
+  }
+}

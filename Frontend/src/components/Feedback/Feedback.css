@@ -1,0 +1,166 @@
+.toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 4000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border-left: 4px solid #222;
+  pointer-events: auto;
+  animation: toast-in 0.22s ease;
+}
+
+.toast-item p {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #222;
+}
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  background: #222;
+  flex-shrink: 0;
+}
+
+.toast-success {
+  border-left-color: #1f8a4c;
+}
+
+.toast-success .toast-dot {
+  background: #1f8a4c;
+}
+
+.toast-error {
+  border-left-color: #c0392b;
+}
+
+.toast-error .toast-dot {
+  background: #c0392b;
+}
+
+.toast-warning {
+  border-left-color: #d68910;
+}
+
+.toast-warning .toast-dot {
+  background: #d68910;
+}
+
+.toast-info {
+  border-left-color: #2c6ecb;
+}
+
+.toast-info .toast-dot {
+  background: #2c6ecb;
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  color: #888;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4100;
+  padding: 16px;
+}
+
+.confirm-dialog {
+  width: min(420px, 100%);
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+}
+
+.confirm-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #222;
+}
+
+.confirm-dialog p {
+  margin: 0 0 22px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.confirm-cancel,
+.confirm-ok {
+  min-width: 92px;
+  padding: 9px 14px;
+  border-radius: 7px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.confirm-cancel {
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #333;
+}
+
+.confirm-ok {
+  background: #222;
+  border: 1px solid #222;
+  color: #fff;
+}
+
+.confirm-danger {
+  background: #c0392b;
+  border-color: #c0392b;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .toast-stack {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}

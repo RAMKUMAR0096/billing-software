@@ -1,0 +1,165 @@
+.roles-page {
+  width: 100%;
+  padding: 15px ;
+}
+
+
+/* Header */
+
+.roles-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 15px;
+}
+
+.roles-header h1 {
+  margin: 0;
+
+  font-size: 24px;
+  font-weight: 500;
+}
+
+
+/* Filters */
+
+.roles-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-filter label {
+  font-weight: 600;
+}
+
+.status-filter select {
+  width: 180px;
+
+  padding: 10px;
+
+  border: 1px solid #aaa;
+  border-radius: 8px;
+
+  background: white;
+
+  font-size: 14px;
+}
+
+.roles-filters input {
+  width: 220px;
+
+  padding: 10px 14px;
+
+  border: 1px solid #aaa;
+  border-radius: 8px;
+
+  font-size: 14px;
+}
+
+.roles-filters input:focus {
+  outline: none;
+}
+
+
+/* Add */
+
+.add-role-button {
+  width: 40px;
+  height: 40px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #1748f5;
+  color: white;
+
+  font-size: 25px;
+
+  cursor: pointer;
+}
+
+
+/* Table */
+
+.roles-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.roles-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.roles-table th {
+  padding: 10px;
+
+  text-align: left;
+
+  background: #f1f1f1;
+
+  border: 1px solid #ccc;
+
+  font-size: 15px;
+}
+
+.roles-table td {
+  padding: 12px 10px;
+
+  border: 1px solid #ccc;
+
+  font-size: 14px;
+}
+
+
+/* Actions */
+
+.role-actions {
+  display: flex;
+  gap: 8px;
+}
+
+
+/* Edit */
+
+.edit-role-button {
+  padding: 7px 14px;
+
+  border: 1px solid #777;
+  border-radius: 6px;
+
+  background: white;
+
+  cursor: pointer;
+}
+
+
+/* Role Control */
+
+.control-role-button {
+  padding: 7px 14px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: #171717;
+  color: white;
+
+  cursor: pointer;
+}
+
+.edit-role-button:hover {
+  background: #f1f1f1;
+}
+
+.control-role-button:hover {
+  background: #333;
+}

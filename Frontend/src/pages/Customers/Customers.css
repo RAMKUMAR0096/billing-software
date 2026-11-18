@@ -1,0 +1,191 @@
+/* ===============================
+   CUSTOMER PAGE
+================================ */
+
+.customer-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 20px 36px 90px;
+  box-sizing: border-box;
+}
+
+/* ===============================
+   3 COLUMN FORM
+================================ */
+
+.customer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 52px;
+  row-gap: 16px;
+}
+
+/* ===============================
+   FORM GROUP
+================================ */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  color: #58729a;
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+
+.form-group label span {
+  color: #e60000;
+  margin-left: 2px;
+}
+
+/* ===============================
+   INPUT & SELECT
+================================ */
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 50px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 0;
+  background: #ffffff;
+  color: #58729a;
+  font-size: 15px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #5a9be8;
+}
+
+.form-group input::placeholder {
+  color: #aeb8c5;
+}
+
+/* ===============================
+   SELECT
+================================ */
+
+.form-group select {
+  cursor: pointer;
+  appearance: auto;
+}
+
+/* ===============================
+   IS ACTIVE
+================================ */
+
+.toggle-section {
+  margin-top: 18px;
+  margin-bottom: 20px;
+}
+
+.toggle-section label {
+  display: block;
+  color: #58729a;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+/* ===============================
+   TOGGLE BUTTON
+================================ */
+
+.toggle {
+  position: relative;
+  width: 50px;
+  height: 25px;
+  padding: 2px;
+  border: none;
+  border-radius: 20px;
+  background: #d7d8da;
+  cursor: pointer;
+}
+
+.toggle span {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: 0.2s ease;
+}
+
+.toggle.active {
+  background: #5799e8;
+}
+
+.toggle.active span {
+  transform: translateX(25px);
+}
+
+/* ===============================
+   SUBMIT BUTTON
+================================ */
+
+.submit-section {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 55px;
+}
+
+.submit-button {
+  min-width: 125px;
+  height: 49px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 25px;
+  background: #0ca6d9;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.submit-button:hover {
+  background: #0797c6;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 1100px) {
+  .customer-page {
+    padding: 20px 25px 80px;
+  }
+
+  .customer-grid {
+    column-gap: 25px;
+  }
+}
+
+@media (max-width: 850px) {
+  .customer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .customer-page {
+    padding: 15px;
+  }
+
+  .customer-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .submit-section {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,31 @@
+.app {
+  min-height: 100vh;
+  padding: 40px;
+}
+
+.app h1 {
+  font-size: 32px;
+}
+
+.submit-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+/* @media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-receipt, #printable-receipt * {
+    visibility: visible;
+  }
+  #printable-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none !important;
+  }
+  .print-action-btn {
+    display: none;
+  }
+} */

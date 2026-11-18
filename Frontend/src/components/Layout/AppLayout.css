@@ -1,0 +1,15 @@
+.app-layout {
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f6f8;
+}
+
+.app-content {
+  min-height: 100vh;
+
+  margin-left: 250px;
+
+  padding: 30px;
+
+  box-sizing: border-box;
+}

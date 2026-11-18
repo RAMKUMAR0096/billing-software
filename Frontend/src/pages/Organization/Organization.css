@@ -1,0 +1,135 @@
+.organization-page {
+  width: 100%;
+  padding: 10px 20px;
+}
+
+.organization-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 15px;
+}
+
+.organization-header h1 {
+  margin: 0;
+
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.organization-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-filter label {
+  font-weight: 600;
+}
+
+.status-filter select {
+  width: 180px;
+
+  padding: 10px;
+
+  border: 1px solid #aaa;
+  border-radius: 8px;
+
+  background: white;
+
+  font-size: 14px;
+}
+
+.organization-filters input {
+  width: 260px;
+
+  padding: 10px 14px;
+
+  border: 1px solid #aaa;
+  border-radius: 8px;
+
+  font-size: 14px;
+}
+
+.organization-filters input:focus {
+  outline: none;
+  border-color: #555;
+}
+
+
+.add-button {
+  width: 40px;
+  height: 40px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #1748f5;
+  color: white;
+
+  font-size: 25px;
+
+  cursor: pointer;
+}
+
+.add-button:hover {
+  background: #123bd0;
+}
+
+.organization-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.organization-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.organization-table th {
+  padding: 10px;
+
+  text-align: left;
+
+  background: #f1f1f1;
+
+  border: 1px solid #ccc;
+
+  font-size: 15px;
+}
+
+.organization-table td {
+  padding: 12px 10px;
+
+  border: 1px solid #ccc;
+
+  font-size: 14px;
+}
+
+.organization-table tbody tr:first-child {
+  background: #fff1a8;
+}
+
+
+.edit-button {
+  border: none;
+
+  background: transparent;
+
+  font-size: 19px;
+
+  cursor: pointer;
+
+  color: #555;
+}
+
+.edit-button:hover {
+  color: #111;
+}
