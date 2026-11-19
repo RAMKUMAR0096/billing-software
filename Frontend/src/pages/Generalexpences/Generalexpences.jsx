@@ -745,9 +745,6 @@ function Generalexpences() {
                     }}
                     required
                   >
-                    
-
-
                     {activeCategories.map((category) => (
                       <option
                         key={category.category_id}
