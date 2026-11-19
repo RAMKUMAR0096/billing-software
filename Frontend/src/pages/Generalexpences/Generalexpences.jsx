@@ -717,38 +717,34 @@ console.log("TDS Calculation:", {
                 <label>
                   Expense Category *
                   <select
-                    name="category"
-                    value={form.category}
-                    onChange={(event) => {
-                      const categoryId = event.target.value;
-                      const category = activeCategories.find(
-                        (item) =>
-                          String(item.category_id) === categoryId
-                      );
+  name="category"
+  value={form.category}
+  onChange={(event) => {
+    const categoryId = event.target.value;
 
-                      setForm((previous) => ({
-                        ...previous,
-                        category: categoryId,
-                        type: category?.category_type || "DIRECT",
-                      }));
-                    }}
-                    required
-                  >
-                    <option value="">Select expense category</option>
+    const category = activeCategories.find(
+      (item) => String(item.category_id) === categoryId
+    );
 
-                    {activeCategories.map((category) => (
-                      <option
-                        key={category.category_id}
-                        value={String(category.category_id)}
-                      >
-                        {category.category_name} (
-                        {category.category_type === "DIRECT"
-                          ? "Direct"
-                          : "Indirect"}
-                        )
-                      </option>
-                    ))}
-                  </select>
+    setForm((previous) => ({
+      ...previous,
+      category: categoryId,
+      type: category?.category_type || "DIRECT",
+    }));
+  }}
+  required
+>
+  <option value="">Select expense category</option>
+
+  {activeCategories.map((category) => (
+    <option
+      key={category.category_id}
+      value={String(category.category_id)}
+    >
+      {category.category_name}
+    </option>
+  ))}
+</select>
                 </label>
 
                 <label>
