@@ -152,12 +152,18 @@ async function createExpense(data, userId = null) {
 
     // Validate category
     const category = await ExpenseCategory.findByPk(
-        data.category_id
-    );
+    data.category_id
+);
 
-    if (!category || category.status !== 'ACTIVE') {
-        throw createError('Active expense category not found');
-    }
+const categoryStatus = String(category?.status ?? '')
+    .trim()
+    .toUpperCase();
+
+const isActiveCategory = ['ACTIVE', '1'].includes(categoryStatus);
+
+if (!category || !isActiveCategory) {
+    throw createError('Active expense category not found');
+}
 
     if (category.category_type !== data.expense_type) {
         throw createError(
@@ -300,11 +306,16 @@ async function updateExpense(expenseId, data) {
             data.category_id
         );
 
-        if (!category || category.status !== 'ACTIVE') {
-            throw createError(
-                'Active expense category not found'
-            );
-        }
+        const categoryStatus = String(category?.status ?? '')
+    .trim()
+    .toUpperCase();
+
+if (
+    !category ||
+    !['ACTIVE', '1'].includes(categoryStatus)
+) {
+    throw createError('Active expense category not found');
+}
 
         updates.category_id = category.category_id;
 
