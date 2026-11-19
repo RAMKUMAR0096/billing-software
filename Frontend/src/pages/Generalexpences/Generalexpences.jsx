@@ -103,7 +103,7 @@ function Generalexpences() {
         category.status === "ACTIVE"
     );
 
-    setCategories(activeRows);
+    // setCategories(activeRows);
 
     setForm((previous) => ({
       ...previous,
