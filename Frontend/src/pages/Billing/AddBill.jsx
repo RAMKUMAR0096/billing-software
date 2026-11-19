@@ -5,8 +5,6 @@ import { useFeedback } from "../../components/Feedback";
 import { api } from "../../api/client";
 import "./AddBill.css";
 
-
-
 const emptyItem = {
   item_id: "",
   productCode: "",
@@ -19,7 +17,7 @@ const emptyItem = {
   tiers: [],
   basePrice: 0,
   priceEdited: false,
-  isEditable: false,
+  isEditable: true,
 };
 
 const CUSTOM_PRODUCT_CODES = [
@@ -215,7 +213,7 @@ function AddBill() {
 
   const [items, setItems] = useState([{ ...emptyItem }]);
 
-  // Load customers, next bill number and products.
+  // Load customers, bill number and products.
   useEffect(() => {
     api("/api/customers")
       .then((res) => res.json())
@@ -226,26 +224,23 @@ function AddBill() {
       })
       .catch((err) => console.error("Error fetching customers:", err));
 
-    
-api("/api/bills/next-number")
-  .then(async (res) => {
-    const data = await res.json();
+    api("/api/bills/next-number")
+      .then(async (res) => {
+        const data = await res.json();
 
-    if (res.ok && data.success) {
-      const nextNumber = Number(data.nextBillNumber);
+        if (res.ok && data.success) {
+          const nextNumber = Number(data.nextBillNumber);
+          const formattedBillNumber = `VVT-${String(nextNumber).padStart(4, "0")}`;
 
-      const formattedBillNumber = `VVT-${String(nextNumber).padStart(4, "0")}`;
-
-      setForm((prev) => ({
-        ...prev,
-        billNumber: formattedBillNumber,
-      }));
-    }
-  })
-  .catch((err) => {
-    console.error("Error fetching next bill number:", err);
-  });
-
+          setForm((prev) => ({
+            ...prev,
+            billNumber: formattedBillNumber,
+          }));
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching next bill number:", err);
+      });
 
     api("/api/items")
       .then((res) => res.json())
@@ -303,7 +298,7 @@ api("/api/bills/next-number")
     }));
   };
 
-  // Existing tier pricing for products without custom rules.
+  // Existing tier pricing.
   const resolvePriceForQty = (qty, tiers, fallback) => {
     const quantity = Number(qty) || 1;
 
@@ -322,7 +317,7 @@ api("/api/bills/next-number")
     return Number(fallback ?? 0);
   };
 
-  // Select a product from the product dropdown.
+  // Select product.
   const handleProductSelect = (index, prod) => {
     const updatedItems = [...items];
     const currentItem = updatedItems[index];
@@ -348,6 +343,10 @@ api("/api/bills/next-number")
       ? customResult.price
       : resolvePriceForQty(initialQty, tiers, fallbackPrice);
 
+    const productUom = String(
+      prod.uom || prod.UOM || "Nos"
+    ).trim();
+
     updatedItems[index] = {
       ...currentItem,
       item_id: prod.item_id || prod.id,
@@ -355,14 +354,11 @@ api("/api/bills/next-number")
       productName: `${productName} (${productCode})`,
       price: unitPrice,
       gst: "0",
-      uom: prod.uom || "Nos",
+      uom: productUom,
       tiers,
       basePrice: fallbackPrice,
       priceEdited: false,
-      isEditable:
-        prod.is_editable === true ||
-        prod.is_editable === 1 ||
-        prod.is_editable === "1",
+      isEditable: true,
     };
 
     setItems(
@@ -387,7 +383,42 @@ api("/api/bills/next-number")
 
         const item = { ...currentItem, [field]: value };
 
-        if (CUSTOM_PRODUCT_CODES.includes(item.productCode)) {
+        if (field === "price") {
+          item.priceEdited = true;
+        }
+
+        if (field === "gst") {
+          item.gst = "0";
+        }
+
+        if (
+          field === "qty" &&
+          !item.priceEdited
+        ) {
+          if (CUSTOM_PRODUCT_CODES.includes(item.productCode)) {
+            const result = calculateProductPrice(
+              item.productCode,
+              item.qty,
+              item.kg
+            );
+
+            item.price = result.price;
+          } else {
+            item.price = resolvePriceForQty(
+              value,
+              item.tiers,
+              item.basePrice
+            );
+          }
+        }
+
+        // Recalculate automatic custom price when weight changes,
+        // but only if the user has not manually edited the price.
+        if (
+          field === "kg" &&
+          !item.priceEdited &&
+          CUSTOM_PRODUCT_CODES.includes(item.productCode)
+        ) {
           const result = calculateProductPrice(
             item.productCode,
             item.qty,
@@ -395,25 +426,6 @@ api("/api/bills/next-number")
           );
 
           item.price = result.price;
-          item.gst = "0";
-          item.priceEdited = false;
-        } else {
-          // GST is disabled for every product.
-          if (field === "gst") {
-            item.gst = "0";
-          }
-
-          if (field === "price") {
-            item.priceEdited = true;
-          }
-
-          if (field === "qty" && !item.priceEdited) {
-            item.price = resolvePriceForQty(
-              value,
-              item.tiers,
-              item.basePrice
-            );
-          }
         }
 
         return item;
@@ -449,21 +461,10 @@ api("/api/bills/next-number")
     });
   };
 
-  // Calculate the final total for a single item.
+  // Calculate final total using the editable unit price.
   const getItemTotal = (item) => {
-    if (CUSTOM_PRODUCT_CODES.includes(item.productCode)) {
-      return calculateProductPrice(
-        item.productCode,
-        item.qty,
-        item.kg
-      ).total;
-    }
-
     return Number(item.qty || 0) * Number(item.price || 0);
   };
-
-  // GST is always zero.
-  const getItemGST = () => 0;
 
   const filledItems = items.filter(
     (item) =>
@@ -473,13 +474,13 @@ api("/api/bills/next-number")
   );
 
   const totalAmount = filledItems.reduce(
-  (sum, item) => sum + getItemTotal(item),
-  0
-);
+    (sum, item) => sum + getItemTotal(item),
+    0
+  );
 
-const totalGST = 0;
-const extraChargesAmount = Math.max(0, Number(extraCharges) || 0);
-const grandTotal = totalAmount + totalGST + extraChargesAmount;
+  const totalGST = 0;
+  const extraChargesAmount = Math.max(0, Number(extraCharges) || 0);
+  const grandTotal = totalAmount + totalGST + extraChargesAmount;
 
   // Save bill.
   const handleSaveBill = async () => {
@@ -501,15 +502,26 @@ const grandTotal = totalAmount + totalGST + extraChargesAmount;
     }
 
     const invalidQuantity = filledItems.find(
-  (item) =>
-    !Number.isInteger(Number(item.qty)) ||
-    Number(item.qty) <= 0
-);
+      (item) =>
+        !Number.isInteger(Number(item.qty)) ||
+        Number(item.qty) <= 0
+    );
 
-if (invalidQuantity) {
-  toast.warning("Quantity must be a positive whole number.");
-  return;
-}
+    if (invalidQuantity) {
+      toast.warning("Quantity must be a positive whole number.");
+      return;
+    }
+
+    const invalidPrice = filledItems.find(
+      (item) =>
+        !Number.isFinite(Number(item.price)) ||
+        Number(item.price) < 0
+    );
+
+    if (invalidPrice) {
+      toast.warning("Please enter a valid product price.");
+      return;
+    }
 
     const invalidWeight = filledItems.find(
       (item) =>
@@ -524,54 +536,54 @@ if (invalidQuantity) {
       return;
     }
 
-    // VVT0020 is specifically for quantities above 400.
+    // Existing quantity range validation.
     const invalidGoatWet = filledItems.find((item) => {
-  const quantity = Number(item.qty);
+      const quantity = Number(item.qty);
 
-  switch (item.productCode) {
-    case "VVT0016":
-      return quantity < 1 || quantity > 100;
+      switch (item.productCode) {
+        case "VVT0016":
+          return quantity < 1 || quantity > 100;
 
-    case "VVT0017":
-      return quantity < 101 || quantity > 200;
+        case "VVT0017":
+          return quantity < 101 || quantity > 200;
 
-    case "VVT0018":
-      return quantity < 201 || quantity > 300;
+        case "VVT0018":
+          return quantity < 201 || quantity > 300;
 
-    case "VVT0019":
-      return quantity < 301 || quantity > 400;
+        case "VVT0019":
+          return quantity < 301 || quantity > 400;
 
-    case "VVT0020":
-      return quantity <= 400;
+        case "VVT0020":
+          return quantity <= 400;
 
-    default:
-      return false;
-  }
-});
+        default:
+          return false;
+      }
+    });
 
-if (invalidGoatWet) {
-  toast.warning(
-    `${invalidGoatWet.productCode} quantity is outside its configured range.`
-  );
-  return;
-}
+    if (invalidGoatWet) {
+      toast.warning(
+        `${invalidGoatWet.productCode} quantity is outside its configured range.`
+      );
+      return;
+    }
 
     try {
       const response = await api("/api/bills", {
-  method: "POST",
-  body: JSON.stringify({
-    customer_id: billCustomerId,
-    bill_type: "without_gst",
-    extra_charges: Number(extraCharges) || 0,
-    items: filledItems.map((item) => ({
-      item_id: item.item_id,
-      quantity: Number(item.qty),
-      unit_price: Number(item.price),
-      weight_kg: Number(item.kg || 0),
-      gst: 0,
-    })),
-  }),
-});
+        method: "POST",
+        body: JSON.stringify({
+          customer_id: billCustomerId,
+          bill_type: "without_gst",
+          extra_charges: Number(extraCharges) || 0,
+          items: filledItems.map((item) => ({
+            item_id: item.item_id,
+            quantity: Number(item.qty),
+            unit_price: Number(item.price),
+            weight_kg: Number(item.kg || 0),
+            gst: 0,
+          })),
+        }),
+      });
 
       const data = await response.json();
 
@@ -769,11 +781,13 @@ if (invalidGoatWet) {
 
                   const matchedProducts = inventoryItems.filter((prod) => {
                     const query = (currentQuery || "").toLowerCase();
+
                     const name = (
                       prod.item_name ||
                       prod.name ||
                       ""
                     ).toLowerCase();
+
                     const code = (
                       prod.item_code ||
                       prod.code ||
@@ -786,13 +800,21 @@ if (invalidGoatWet) {
                     );
                   });
 
-                  const isCustomProduct = CUSTOM_PRODUCT_CODES.includes(
-                    item.productCode
-                  );
+                  const productUomOptions = [
+                    ...new Set([
+                      item.uom,
+                      "Nos",
+                      "Pc",
+                      "PC",
+                      "Kg",
+                      "Box",
+                      "Litre",
+                    ].filter(Boolean)),
+                  ];
 
                   return (
                     <tr key={index}>
-                      <td style={{ position: "relative" , width: "300px"}}>
+                      <td style={{ position: "relative", width: "300px" }}>
                         <input
                           type="text"
                           value={currentQuery}
@@ -864,11 +886,11 @@ if (invalidGoatWet) {
                             )
                           }
                         >
-                          <option value="Nos">Nos</option>
-                          <option value="PC">PC</option>
-                          <option value="Kg">Kg</option>
-                          <option value="Box">Box</option>
-                          <option value="Litre">Litre</option>
+                          {productUomOptions.map((uom) => (
+                            <option key={uom} value={uom}>
+                              {uom}
+                            </option>
+                          ))}
                         </select>
                       </td>
 
@@ -878,8 +900,6 @@ if (invalidGoatWet) {
                           min="0"
                           step="0.01"
                           value={item.price ?? ""}
-                          readOnly={isCustomProduct}
-                          disabled={!isCustomProduct && !item.isEditable}
                           onChange={(e) =>
                             handleItemChange(
                               index,
@@ -896,7 +916,6 @@ if (invalidGoatWet) {
                           min="0"
                           step="0.01"
                           value={item.kg ?? "0"}
-                          disabled={!isCustomProduct && !item.isEditable}
                           onChange={(e) =>
                             handleItemChange(
                               index,
@@ -926,35 +945,34 @@ if (invalidGoatWet) {
           </div>
         </div>
 
-<div className="bill-summary">
-  <div className="summary-row">
-    <span>Total Amount</span>
-    <strong>₹ {totalAmount.toFixed(2)}</strong>
-  </div>
+        <div className="bill-summary">
+          <div className="summary-row">
+            <span>Total Amount</span>
+            <strong>₹ {totalAmount.toFixed(2)}</strong>
+          </div>
 
-  <div className="summary-row">
-    <span>GST</span>
-    <strong>₹ {totalGST.toFixed(2)}</strong>
-  </div>
+          <div className="summary-row">
+            <span>GST</span>
+            <strong>₹ {totalGST.toFixed(2)}</strong>
+          </div>
 
-  <div className="summary-row">
-    <label htmlFor="extraCharges">Extra Charges</label>
-    <input
-      id="extraCharges"
-      type="number"
-      step="0.01"
-      value={extraCharges}
-      onChange={(e) => setExtraCharges(e.target.value)}
-      placeholder="Enter extra charges"
-    />
-  </div>
+          <div className="summary-row">
+            <label htmlFor="extraCharges">Extra Charges</label>
+            <input
+              id="extraCharges"
+              type="number"
+              step="0.01"
+              value={extraCharges}
+              onChange={(e) => setExtraCharges(e.target.value)}
+              placeholder="Enter extra charges"
+            />
+          </div>
 
-  <div className="summary-row grand-total">
-    <span>Grand Total</span>
-    <strong>₹ {grandTotal.toFixed(2)}</strong>
-  </div>
-</div>
-
+          <div className="summary-row grand-total">
+            <span>Grand Total</span>
+            <strong>₹ {grandTotal.toFixed(2)}</strong>
+          </div>
+        </div>
 
         <div
           className="form-buttons"
