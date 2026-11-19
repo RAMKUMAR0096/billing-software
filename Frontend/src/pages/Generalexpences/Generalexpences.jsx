@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api/client";
 import "./Generalexpences.css";
@@ -14,6 +15,7 @@ const initialForm = {
   remarks: "",
   attachment: null,
 };
+
 const PAYMENT_MODES = [
   { value: "CASH", label: "Cash" },
   { value: "BANK_TRANSFER", label: "Bank Transfer" },
@@ -49,29 +51,38 @@ function Generalexpences() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const[generatedVoucherNo, setGeneratedVoucherNo] = useState("");
+  const [generatedVoucherNo, setGeneratedVoucherNo] = useState("");
 
-
+  // --------------------------------------------------
+  // ACTIVE EXPENSE CATEGORIES
+  // --------------------------------------------------
   const activeCategories = useMemo(
-    () => categories.filter((category) => category.status === "ACTIVE"),
+    () =>
+      categories.filter((category) => {
+        const status = String(category.status).toUpperCase();
+        return status === "ACTIVE" || status === "1";
+      }),
     [categories]
   );
 
   const selectedCategory = activeCategories.find(
-  (category) =>
-    String(category.category_id) === String(form.category)
-);
+    (category) =>
+      String(category.category_id) === String(form.category)
+  );
 
+  // --------------------------------------------------
+  // AMOUNT AND TDS CALCULATION
+  // --------------------------------------------------
   const amount = Number(form.amount) || 0;
-const tdsRate = Number(form.tdsRate) || 0;
+  const tdsRate = Number(form.tdsRate) || 0;
 
-const tdsAmount = Number(
-  ((amount * tdsRate) / 100).toFixed(2)
-);
+  const tdsAmount = Number(
+    ((amount * tdsRate) / 100).toFixed(2)
+  );
 
-const netAmount = Number(
-  (amount - tdsAmount).toFixed(2)
-);
+  const netAmount = Number(
+    (amount - tdsAmount).toFixed(2)
+  );
 
   // --------------------------------------------------
   // API: LOAD EXPENSE CATEGORIES
@@ -86,7 +97,13 @@ const netAmount = Number(
       );
     }
 
-    setCategories(Array.isArray(result.data) ? result.data : []);
+    console.log("Expense categories API:", result);
+
+    const categoryList = Array.isArray(result.data)
+      ? result.data
+      : [];
+
+    setCategories(categoryList);
   }, []);
 
   // --------------------------------------------------
@@ -99,23 +116,31 @@ const netAmount = Number(
     try {
       const params = new URLSearchParams();
 
-      if (search.trim()) params.set("search", search.trim());
-      if (voucherSearch.trim()) {
-        params.set("search", voucherSearch.trim());
+      if (search.trim()) {
+        params.set("search", search.trim());
       }
+
+      if (voucherSearch.trim()) {
+        params.set("voucher_no", voucherSearch.trim());
+      }
+
       if (fromDate) params.set("from_date", fromDate);
       if (toDate) params.set("to_date", toDate);
+
       if (paymentFilter !== "ALL") {
         params.set("payment_mode", paymentFilter);
       }
+
       if (statusFilter !== "ALL") {
         params.set("status", statusFilter);
       }
 
       const query = params.toString();
+
       const response = await api(
         `/api/expenses${query ? `?${query}` : ""}`
       );
+
       const result = await response.json();
 
       if (!response.ok) {
@@ -130,14 +155,27 @@ const netAmount = Number(
     } finally {
       setLoading(false);
     }
-  }, [search, voucherSearch, fromDate, toDate, paymentFilter, statusFilter]);
+  }, [
+    search,
+    voucherSearch,
+    fromDate,
+    toDate,
+    paymentFilter,
+    statusFilter,
+  ]);
 
+  // --------------------------------------------------
+  // INITIAL LOAD
+  // --------------------------------------------------
   useEffect(() => {
     async function loadData() {
       setError("");
 
       try {
-        await Promise.all([loadCategories(), loadExpenses()]);
+        await Promise.all([
+          loadCategories(),
+          loadExpenses(),
+        ]);
       } catch (err) {
         setError(err.message || "Failed to load expense data");
       }
@@ -154,50 +192,54 @@ const netAmount = Number(
 
     setForm((previous) => ({
       ...previous,
-      [name]: name === "attachment" ? files?.[0] || null : value,
+      [name]:
+        name === "attachment"
+          ? files?.[0] || null
+          : value,
     }));
   }
 
- async function openNewForm() {
+  // --------------------------------------------------
+  // OPEN NEW EXPENSE FORM
+  // --------------------------------------------------
+  async function openNewForm() {
     setEditingId(null);
     setError("");
     setSuccess("");
     setGeneratedVoucherNo("");
 
     setForm({
-        ...initialForm,
-        date: new Date().toISOString().split("T")[0],
-        category: activeCategories[0]
-            ? String(activeCategories[0].category_id)
-            : "",
+      ...initialForm,
+      date: new Date().toISOString().split("T")[0],
+      category: "",
     });
 
     setShowForm(true);
 
     try {
-        const response = await api("/api/expenses/next-voucher-no");
-        const result = await response.json();
+      const response = await api("/api/expenses/next-voucher-no");
+      const result = await response.json();
 
-        if (!response.ok) {
-            throw new Error(
-                result.message || "Failed to generate voucher number"
-            );
-        }
-
-        setGeneratedVoucherNo(
-            result.data?.voucher_no || ""
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Failed to generate voucher number"
         );
+      }
+
+      setGeneratedVoucherNo(result.data?.voucher_no || "");
     } catch (err) {
-        setError(err.message || "Failed to generate voucher number");
+      setError(err.message || "Failed to generate voucher number");
     }
-}
+  }
 
-
+  // --------------------------------------------------
+  // CLOSE FORM
+  // --------------------------------------------------
   function closeForm() {
-  setShowForm(false);
-  setEditingId(null);
-  setForm({ ...initialForm });
-}
+    setShowForm(false);
+    setEditingId(null);
+    setForm({ ...initialForm });
+  }
 
   // --------------------------------------------------
   // API: CREATE OR UPDATE EXPENSE
@@ -232,32 +274,33 @@ const netAmount = Number(
       return;
     }
 
-  const payload = {
-  expense_date: form.date,
-  expense_name: form.name.trim(),
-  expense_type: selectedCategory.category_type,
-  category_id: Number(form.category),
-  amount,
-  tds_rate: tdsRate,
-  tds_amount: tdsAmount,
-  net_amount: netAmount,
-  payment_mode: form.paymentMode,
-  mobile: form.mobile.trim() || null,
-  remarks: form.remarks.trim(),
-};
+    const payload = {
+      expense_date: form.date,
+      expense_name: form.name.trim(),
+      expense_type: selectedCategory.category_type,
+      category_id: Number(form.category),
+      amount,
+      tds_rate: tdsRate,
+      tds_amount: tdsAmount,
+      net_amount: netAmount,
+      payment_mode: form.paymentMode,
+      mobile: form.mobile.trim() || null,
+      remarks: form.remarks.trim(),
+    };
 
     setSaving(true);
 
     console.log("Expense Payload:", payload);
-console.log("TDS Calculation:", {
-  amount,
-  tdsRate,
-  tdsAmount,
-  netAmount
-});
+    console.log("TDS Calculation:", {
+      amount,
+      tdsRate,
+      tdsAmount,
+      netAmount,
+    });
 
     try {
       const isEditing = editingId !== null;
+
       const endpoint = isEditing
         ? `/api/expenses/${editingId}`
         : "/api/expenses";
@@ -276,6 +319,7 @@ console.log("TDS Calculation:", {
       }
 
       closeForm();
+
       setSuccess(
         isEditing
           ? "Expense updated successfully."
@@ -304,17 +348,17 @@ console.log("TDS Calculation:", {
     setEditingId(expense.expense_id);
 
     setForm({
-  date: expense.expense_date || "",
-  name: expense.expense_name || "",
-  type: expense.expense_type || "DIRECT",
-  category: String(expense.category_id || ""),
-  amount: String(expense.amount ?? ""),
-  tdsRate: String(expense.tds_rate ?? 0),
-  paymentMode: expense.payment_mode || "CASH",
-  mobile: expense.mobile || "",
-  remarks: expense.remarks || "",
-  attachment: null,
-});
+      date: expense.expense_date || "",
+      name: expense.expense_name || "",
+      type: expense.expense_type || "DIRECT",
+      category: String(expense.category_id || ""),
+      amount: String(expense.amount ?? ""),
+      tdsRate: String(expense.tds_rate ?? 0),
+      paymentMode: expense.payment_mode || "CASH",
+      mobile: expense.mobile || "",
+      remarks: expense.remarks || "",
+      attachment: null,
+    });
 
     setShowForm(true);
   }
@@ -375,7 +419,9 @@ console.log("TDS Calculation:", {
   }
 
   function paymentLabel(value) {
-    return PAYMENT_MODES.find((mode) => mode.value === value)?.label || value;
+    return (
+      PAYMENT_MODES.find((mode) => mode.value === value)?.label || value
+    );
   }
 
   // --------------------------------------------------
@@ -542,8 +588,8 @@ console.log("TDS Calculation:", {
                 <th>Voucher No</th>
                 <th>Amount</th>
                 <th>TDS Rate</th>
-<th>TDS Amount</th>
-<th>Net Amount</th>
+                <th>TDS Amount</th>
+                <th>Net Amount</th>
                 <th>Name</th>
                 <th>Type</th>
                 <th>Expense Category</th>
@@ -568,9 +614,9 @@ console.log("TDS Calculation:", {
                     <td>{formatDate(expense.expense_date)}</td>
                     <td>{expense.voucher_no}</td>
                     <td>{currency(expense.amount)}</td>
-<td>{Number(expense.tds_rate ?? 0)}%</td>
-<td>{currency(expense.tds_amount)}</td>
-<td>{currency(expense.net_amount)}</td>
+                    <td>{Number(expense.tds_rate ?? 0)}%</td>
+                    <td>{currency(expense.tds_amount)}</td>
+                    <td>{currency(expense.net_amount)}</td>
                     <td>{expense.expense_name}</td>
                     <td>{expense.expense_type}</td>
                     <td>{expense.category?.category_name || "—"}</td>
@@ -614,7 +660,7 @@ console.log("TDS Calculation:", {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="12" className="ge-empty">
+                  <td colSpan="14" className="ge-empty">
                     No expenses found. Click + to create your first voucher.
                   </td>
                 </tr>
@@ -665,19 +711,20 @@ console.log("TDS Calculation:", {
             <form onSubmit={saveExpense}>
               <div className="ge-form-grid">
                 <label>
-    Voucher No
-    <input
-        type="text"
-        value={
-            editingId
-                ? expenses.find(
-                    (item) => item.expense_id === editingId
-                )?.voucher_no || ""
-                : generatedVoucherNo || "Generating..."
-        }
-        disabled
-    />
-</label>
+                  Voucher No
+                  <input
+                    type="text"
+                    value={
+                      editingId
+                        ? expenses.find(
+                            (item) => item.expense_id === editingId
+                          )?.voucher_no || ""
+                        : generatedVoucherNo || "Generating..."
+                    }
+                    disabled
+                  />
+                </label>
+
                 <label>
                   Date *
                   <input
@@ -714,37 +761,49 @@ console.log("TDS Calculation:", {
                   />
                 </label>
 
+                {/* EXPENSE CATEGORY DROPDOWN */}
                 <label>
                   Expense Category *
                   <select
-  name="category"
-  value={form.category}
-  onChange={(event) => {
-    const categoryId = event.target.value;
+                    name="category"
+                    value={form.category}
+                    onChange={(event) => {
+                      const categoryId = event.target.value;
 
-    const category = activeCategories.find(
-      (item) => String(item.category_id) === categoryId
-    );
+                      const category = activeCategories.find(
+                        (item) =>
+                          String(item.category_id) === categoryId
+                      );
 
-    setForm((previous) => ({
-      ...previous,
-      category: categoryId,
-      type: category?.category_type || "DIRECT",
-    }));
-  }}
-  required
->
-  <option value="">Select expense category</option>
+                      setForm((previous) => ({
+                        ...previous,
+                        category: categoryId,
+                        type: category?.category_type || "DIRECT",
+                      }));
+                    }}
+                    required
+                  >
+                    <option value="">Select expense category</option>
 
-  {activeCategories.map((category) => (
-    <option
-      key={category.category_id}
-      value={String(category.category_id)}
-    >
-      {category.category_name}
-    </option>
-  ))}
-</select>
+                    {activeCategories.map((category) => (
+                      <option
+                        key={category.category_id}
+                        value={String(category.category_id)}
+                      >
+                        {category.category_name} (
+                        {category.category_type === "DIRECT"
+                          ? "Direct"
+                          : "Indirect"}
+                        )
+                      </option>
+                    ))}
+                  </select>
+
+                  {activeCategories.length === 0 && (
+                    <small>
+                      No active expense categories found.
+                    </small>
+                  )}
                 </label>
 
                 <label>
@@ -761,38 +820,39 @@ console.log("TDS Calculation:", {
                 </label>
 
                 <label>
-  TDS Rate *
-  <select
-    name="tdsRate"
-    value={form.tdsRate}
-    onChange={updateField}
-    required
-  >
-    {TDS_RATES.map((rate) => (
-      <option key={rate.value} value={rate.value}>
-        {rate.label}
-      </option>
-    ))}
-  </select>
-</label>
+                  TDS Rate *
+                  <select
+                    name="tdsRate"
+                    value={form.tdsRate}
+                    onChange={updateField}
+                    required
+                  >
+                    {TDS_RATES.map((rate) => (
+                      <option key={rate.value} value={rate.value}>
+                        {rate.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-<label>
-  TDS Amount
-  <input
-    type="text"
-    value={currency(tdsAmount)}
-    readOnly
-  />
-</label>
+                <label>
+                  TDS Amount
+                  <input
+                    type="text"
+                    value={currency(tdsAmount)}
+                    readOnly
+                  />
+                </label>
 
-<label>
-  Net Amount
-  <input
-    type="text"
-    value={currency(netAmount)}
-    readOnly
-  />
-</label>
+                <label>
+                  Net Amount
+                  <input
+                    type="text"
+                    value={currency(netAmount)}
+                    readOnly
+                  />
+                </label>
+
                 <label>
                   Payment Type *
                   <select
@@ -841,27 +901,30 @@ console.log("TDS Calculation:", {
                   />
                   <small>
                     Attachment upload is not connected yet.
-                    {form.attachment ? ` Selected: ${form.attachment.name}` : ""}
+                    {form.attachment
+                      ? ` Selected: ${form.attachment.name}`
+                      : ""}
                   </small>
                 </label>
               </div>
 
               <div className="ge-form-summary">
-  <div>
-    <span>Gross Amount:</span>
-    <strong>{currency(amount)}</strong>
-  </div>
+                <div>
+                  <span>Gross Amount:</span>
+                  <strong>{currency(amount)}</strong>
+                </div>
 
-  <div>
-    <span>TDS ({tdsRate}%):</span>
-    <strong>{currency(tdsAmount)}</strong>
-  </div>
+                <div>
+                  <span>TDS ({tdsRate}%):</span>
+                  <strong>{currency(tdsAmount)}</strong>
+                </div>
 
-  <div>
-    <span>Net Payable:</span>
-    <strong>{currency(netAmount)}</strong>
-  </div>
-</div>
+                <div>
+                  <span>Net Payable:</span>
+                  <strong>{currency(netAmount)}</strong>
+                </div>
+              </div>
+
               <footer className="ge-modal-actions">
                 <button
                   type="button"
