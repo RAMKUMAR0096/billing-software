@@ -47,29 +47,40 @@ function flattenCustomer(row) {
     };
 }
 
+
 function parseCustomerPayload(body = {}) {
+  const customerName =
+    body.customer_name ||
+    body.customerName ||
+    body.companyName ||
+    body.selectedCompanyName ||
+    body.name ||
+    "";
+
+  const selectedCompany =
+    body.selectedCompanyName ||
+    body.company_name ||
+    "";
+
   return {
     customer_code: String(
-      body.code ?? body.customerCode ?? body.customer_code ?? ""
-    ).trim(),
-
-    customer_name: String(
-      body.companyName ??
-      body.customerName ??
-      body.customer_name ??
-      body.name ??
+      body.code ||
+      body.customerCode ||
+      body.customer_code ||
       ""
     ).trim(),
 
+    customer_name: String(customerName).trim(),
+
     company_name: String(
-      body.selectedCompanyName ??
-      body.company_name ??
-      body.contactPerson ??
-      body.companyName ??
+      selectedCompany ||
+      body.contactPerson ||
+      body.companyName ||
       ""
     ).trim(),
   };
 }
+
 
 async function listCustomers(query = {}) {
     return getAll(Customer, query, {
