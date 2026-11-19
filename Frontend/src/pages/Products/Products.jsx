@@ -49,6 +49,8 @@ function Products() {
     fetchProducts();
   }, []);
 
+  
+
   // Delete product
   const handleDelete = async (id) => {
     const confirmed = await confirm({
@@ -93,18 +95,26 @@ console.table(
       toast.error("Could not connect to the backend server.");
     }
   };
+  const sortedProducts = [...products].sort((a, b) =>
+  String(a.code || a.item_code).localeCompare(
+    String(b.code || b.item_code),
+    undefined,
+    { numeric: true }
+  )
+);
 
-  // Search products
-  const filteredProducts = products.filter((product) => {
-    const code = String(product.item_code || product.code || "");
-    const name = String(product.item_name || product.name || "");
-    const query = search.toLowerCase();
+  
+  // Search products using code-wise sorted data
+const filteredProducts = sortedProducts.filter((product) => {
+  const code = String(product.item_code || product.code || "");
+  const name = String(product.item_name || product.name || "");
+  const query = search.toLowerCase();
 
-    return (
-      code.toLowerCase().includes(query) ||
-      name.toLowerCase().includes(query)
-    );
-  });
+  return (
+    code.toLowerCase().includes(query) ||
+    name.toLowerCase().includes(query)
+  );
+});
 
   return (
     <div className="products-page">
