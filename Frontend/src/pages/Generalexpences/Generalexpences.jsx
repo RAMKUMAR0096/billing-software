@@ -745,9 +745,8 @@ function Generalexpences() {
                     }}
                     required
                   >
-                    <option value="" disabled>
-                      Select a category
-                    </option>
+                    
+
 
                     {activeCategories.map((category) => (
                       <option
