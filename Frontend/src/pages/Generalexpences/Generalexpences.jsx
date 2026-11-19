@@ -745,7 +745,9 @@ function Generalexpences() {
                     }}
                     required
                   >
-                    <option value="">Select expense category</option>
+                    <option value="" disabled>
+                      Select a category
+                    </option>
 
                     {activeCategories.map((category) => (
                       <option
