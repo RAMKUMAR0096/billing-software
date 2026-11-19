@@ -85,44 +85,22 @@ function Generalexpences() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.message || "Failed to load categories");
+      throw new Error(
+        result.message || "Failed to load categories"
+      );
     }
 
-    const rows = Array.isArray(result)
-      ? result
-      : Array.isArray(result.data)
-        ? result.data
-        : Array.isArray(result.categories)
-          ? result.categories
-          : [];
+    const rows = Array.isArray(result.data)
+      ? result.data
+      : Array.isArray(result.categories)
+        ? result.categories
+        : [];
 
-    const activeRows = rows.filter(
-      (category) =>
-        category.status === 1 ||
-        category.status === "1" ||
-        category.status === "ACTIVE"
-    );
-
-    setCategories(activeRows);
-
-    setForm((previous) => ({
-      ...previous,
-      category:
-        previous.category &&
-        activeRows.some(
-          (item) =>
-            String(item.category_id) === String(previous.category)
-        )
-          ? previous.category
-          : activeRows.length > 0
-            ? String(activeRows[0].category_id)
-            : "",
-    }));
-
-    console.log("Active expense categories:", activeRows);
+    setCategories(rows);
   } catch (error) {
     console.error("Category loading error:", error);
     setCategories([]);
+    throw error;
   }
 }, []);
 
@@ -747,37 +725,43 @@ function Generalexpences() {
                 </label>
 
                 <label>
-  Expense Category *
-  <select
-  name="category"
-  value={form.category}
-  onChange={(event) => {
-    const categoryId = event.target.value;
+                  Expense Category *
+                  <select
+                    name="category"
+                    value={form.category}
+                    onChange={(event) => {
+                      const categoryId = event.target.value;
 
-    const selected = activeCategories.find(
-      (item) => String(item.category_id) === categoryId
-    );
+                      const category = activeCategories.find(
+                        (item) =>
+                          String(item.category_id) === categoryId
+                      );
 
-    setForm((previous) => ({
-      ...previous,
-      category: categoryId,
-      type: selected?.category_type || "DIRECT",
-    }));
-  }}
-  required
->
-  <option value="">Select expense category</option>
+                      setForm((previous) => ({
+                        ...previous,
+                        category: categoryId,
+                        type: category?.category_type || "DIRECT",
+                      }));
+                    }}
+                    required
+                  >
+                    <option value="">Select expense category</option>
 
-  {activeCategories.map((category) => (
-    <option
-      key={category.category_id}
-      value={String(category.category_id)}
-    >
-      {category.category_name}
-    </option>
-  ))}
-</select>
-</label>
+                    {activeCategories.map((category) => (
+                      <option
+                        key={category.category_id}
+                        value={String(category.category_id)}
+                      >
+                        {category.category_name} (
+                        {category.category_type === "DIRECT"
+                          ? "Direct"
+                          : "Indirect"}
+                        )
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
                 <label>
                   Amount *
                   <input
