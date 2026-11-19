@@ -84,8 +84,6 @@ function Generalexpences() {
     const response = await api("/api/expenses/categories");
     const result = await response.json();
 
-    console.log("Expense Categories API:", result);
-
     if (!response.ok) {
       throw new Error(
         result.message || "Failed to load categories"
