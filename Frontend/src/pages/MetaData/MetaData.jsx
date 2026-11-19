@@ -9,6 +9,13 @@ const initialForm = {
   description: "",
 };
 
+// Convert database status (TINYINT) into readable text.
+const getStatusText = (status) => {
+  return status === 1 || status === "1" || status === "ACTIVE"
+    ? "ACTIVE"
+    : "INACTIVE";
+};
+
 function MetaData() {
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(initialForm);
@@ -23,7 +30,6 @@ function MetaData() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Handle JSON responses from the backend.
   async function readResponse(response) {
     const result = await response.json().catch(() => ({}));
 
@@ -38,7 +44,7 @@ function MetaData() {
     return result;
   }
 
-  // Load categories from the Node.js backend / MySQL.
+  // Load categories.
   const loadCategories = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -65,13 +71,11 @@ function MetaData() {
     loadCategories();
   }, [loadCategories]);
 
-  // Reset the add/edit form.
   function resetForm() {
     setForm({ ...initialForm });
     setEditingId(null);
   }
 
-  // Update form fields.
   function updateField(event) {
     const { name, value } = event.target;
 
@@ -81,7 +85,7 @@ function MetaData() {
     }));
   }
 
-  // Add a new category or update an existing category.
+  // Add or update category.
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -101,9 +105,8 @@ function MetaData() {
       return;
     }
 
-    // Check duplicates in the categories already loaded.
     const duplicate = categories.some((category) => {
-      const existingName = (
+      const existingName = String(
         category.category_name ?? category.name ?? ""
       ).trim();
 
@@ -120,7 +123,6 @@ function MetaData() {
       return;
     }
 
-    // These keys match the expense_category database model.
     const payload = {
       category_name: cleanName,
       category_type: form.type,
@@ -151,7 +153,6 @@ function MetaData() {
           : "Expense category added successfully."
       );
 
-      // Reload from the database so the UI shows saved data.
       await loadCategories();
     } catch (err) {
       setError(err.message || "Failed to save expense category.");
@@ -160,7 +161,7 @@ function MetaData() {
     }
   }
 
-  // Load a category into the form for editing.
+  // Edit category.
   function editCategory(category) {
     const id = category.category_id ?? category.id;
 
@@ -169,9 +170,11 @@ function MetaData() {
     setSuccess("");
 
     setForm({
-      name: category.category_name ?? category.name ?? "",
-      type: category.category_type ?? category.type ?? "DIRECT",
-      description: category.description ?? "",
+      name: String(category.category_name ?? category.name ?? ""),
+      type: String(
+        category.category_type ?? category.type ?? "DIRECT"
+      ).toUpperCase(),
+      description: String(category.description ?? ""),
     });
 
     window.scrollTo({
@@ -180,16 +183,17 @@ function MetaData() {
     });
   }
 
-  // Change category status through the backend.
+  // Activate or deactivate category.
   async function toggleStatus(category) {
     const id = category.category_id ?? category.id;
-    const currentStatus = category.status ?? "ACTIVE";
+    const currentStatus = getStatusText(category.status);
 
     const newStatus =
       currentStatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
 
-    const categoryName =
-      category.category_name ?? category.name ?? "this category";
+    const categoryName = String(
+      category.category_name ?? category.name ?? "this category"
+    );
 
     const confirmed = window.confirm(
       `Are you sure you want to ${
@@ -208,21 +212,26 @@ function MetaData() {
         `/api/expenses/categories/${id}/status`,
         {
           method: "PATCH",
-          body: JSON.stringify({ status: newStatus }),
+          body: JSON.stringify({
+            status: newStatus === "ACTIVE" ? 1 : 0,
+          }),
         }
       );
 
       await readResponse(response);
 
       setSuccess(
-        `Category ${newStatus === "ACTIVE" ? "activated" : "deactivated"} successfully.`
+        `Category ${
+          newStatus === "ACTIVE" ? "activated" : "deactivated"
+        } successfully.`
       );
 
-      // Refresh the latest status from MySQL.
       await loadCategories();
 
-      // Clear an edit form if its category has been deactivated.
-      if (String(editingId) === String(id) && newStatus === "INACTIVE") {
+      if (
+        String(editingId) === String(id) &&
+        newStatus === "INACTIVE"
+      ) {
         resetForm();
       }
     } catch (err) {
@@ -232,15 +241,21 @@ function MetaData() {
     }
   }
 
-  // Search and filter categories.
+  // Search and filter.
   const filteredCategories = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = String(search ?? "").trim().toLowerCase();
 
     return categories.filter((category) => {
-      const name = category.category_name ?? category.name ?? "";
-      const type = category.category_type ?? category.type ?? "";
-      const description = category.description ?? "";
-      const status = category.status ?? "ACTIVE";
+      const name = String(
+        category.category_name ?? category.name ?? ""
+      );
+
+      const type = String(
+        category.category_type ?? category.type ?? ""
+      ).toUpperCase();
+
+      const description = String(category.description ?? "");
+      const status = getStatusText(category.status);
 
       const searchableText = [
         name,
@@ -259,7 +274,7 @@ function MetaData() {
   }, [categories, search, filterType]);
 
   const activeCount = categories.filter(
-    (category) => (category.status ?? "ACTIVE") === "ACTIVE"
+    (category) => getStatusText(category.status) === "ACTIVE"
   ).length;
 
   const inactiveCount = categories.length - activeCount;
@@ -271,7 +286,6 @@ function MetaData() {
         <p>Manage Direct and Indirect vehicle expense categories.</p>
       </header>
 
-      {/* Error and success messages */}
       {error && (
         <div className="metadata-alert metadata-alert-error" role="alert">
           <span>{error}</span>
@@ -298,7 +312,6 @@ function MetaData() {
         </div>
       )}
 
-      {/* Add / Edit Category */}
       <section className="metadata-card">
         <div className="metadata-section-heading">
           <div>
@@ -375,7 +388,6 @@ function MetaData() {
         </form>
       </section>
 
-      {/* Category List */}
       <section className="metadata-card">
         <div className="metadata-list-header">
           <div>
@@ -438,22 +450,24 @@ function MetaData() {
               ) : filteredCategories.length > 0 ? (
                 filteredCategories.map((category, index) => {
                   const id = category.category_id ?? category.id;
-                  const name =
-                    category.category_name ?? category.name ?? "";
-                  const type =
-                    category.category_type ?? category.type ?? "DIRECT";
-                  const status = category.status ?? "ACTIVE";
+
+                  const name = String(
+                    category.category_name ?? category.name ?? ""
+                  );
+
+                  const type = String(
+                    category.category_type ?? category.type ?? "DIRECT"
+                  ).toUpperCase();
+
+                  const status = getStatusText(category.status);
 
                   return (
                     <tr key={id}>
                       <td>{index + 1}</td>
-
                       <td>{name}</td>
 
                       <td>
-                        <span
-                          className={`metadata-type ${type.toLowerCase()}`}
-                        >
+                        <span className={`metadata-type ${type.toLowerCase()}`}>
                           {type === "DIRECT" ? "Direct" : "Indirect"}
                         </span>
                       </td>
