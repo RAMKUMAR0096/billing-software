@@ -38,10 +38,14 @@ function BillDetails() {
           setBillType(type);
 
           setBill({
-            clientName: data.bill.clientName || data.bill.customer_name || "",
-            billNumber: data.bill.bill_id || "",
-            billDate: data.bill.bill_date ? data.bill.bill_date.split('T')[0] : "",
-          });
+    clientName: data.bill.clientName || data.bill.customer_name || "",
+    billNumber: data.bill.bill_number || data.bill.bill_id || "",
+    billDate: data.bill.bill_date
+        ? String(data.bill.bill_date).split('T')[0]
+        : data.bill.createdAt || data.bill.created_at
+            ? String(data.bill.createdAt || data.bill.created_at).split('T')[0]
+            : "",
+});
 
           setItems((data.items || []).map(item => {
             const cgst = Number(item.cgst_amount || 0);

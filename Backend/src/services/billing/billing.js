@@ -48,7 +48,12 @@ async function getBillById(id) {
                 as: 'details',
                 required: false,
                 where: activeWhere(),
-                include: [{ model: ItemMaster, as: 'item', required: false, attributes: ['item_name'] }]
+                include: [{
+    model: ItemMaster,
+    as: 'item',
+    required: false,
+    attributes: ['item_name', 'uom']
+}]
             },
             {
                 model: BillingPayment,
@@ -67,7 +72,7 @@ async function getBillById(id) {
     bill: {
         bill_id: plain.bill_id,
         bill_number: plain.bill_number,
-        bill_date: plain.bill_date,
+        bill_date: plain.bill_date || plain.createdAt || plain.created_at || null,
         sub_total: plain.sub_total,
         cgst_total: plain.cgst_total,
         sgst_total: plain.sgst_total,
