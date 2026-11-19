@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api/client";
 import "./Generalexpences.css";
@@ -15,7 +14,6 @@ const initialForm = {
   remarks: "",
   attachment: null,
 };
-
 const PAYMENT_MODES = [
   { value: "CASH", label: "Cash" },
   { value: "BANK_TRANSFER", label: "Bank Transfer" },
@@ -31,10 +29,6 @@ const TDS_RATES = [
   { value: "18", label: "18%" },
   { value: "0", label: "0% - No TDS" },
 ];
-
-// Database status: 1 = ACTIVE, 0 = INACTIVE.
-const isActiveCategory = (status) =>
-  status === 1 || status === "1" || status === "ACTIVE";
 
 function Generalexpences() {
   const [categories, setCategories] = useState([]);
@@ -55,56 +49,49 @@ function Generalexpences() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [generatedVoucherNo, setGeneratedVoucherNo] = useState("");
+  const[generatedVoucherNo, setGeneratedVoucherNo] = useState("");
+
 
   const activeCategories = useMemo(
-    () => categories.filter((category) => isActiveCategory(category.status)),
+    () => categories.filter((category) => category.status === "ACTIVE"),
     [categories]
   );
 
   const selectedCategory = activeCategories.find(
-    (category) =>
-      String(category.category_id) === String(form.category)
-  );
+  (category) =>
+    String(category.category_id) === String(form.category)
+);
 
   const amount = Number(form.amount) || 0;
-  const tdsRate = Number(form.tdsRate) || 0;
+const tdsRate = Number(form.tdsRate) || 0;
 
-  const tdsAmount = Number(
-    ((amount * tdsRate) / 100).toFixed(2)
-  );
+const tdsAmount = Number(
+  ((amount * tdsRate) / 100).toFixed(2)
+);
 
-  const netAmount = Number(
-    (amount - tdsAmount).toFixed(2)
-  );
+const netAmount = Number(
+  (amount - tdsAmount).toFixed(2)
+);
 
-  // Load expense categories.
+  // --------------------------------------------------
+  // API: LOAD EXPENSE CATEGORIES
+  // --------------------------------------------------
   const loadCategories = useCallback(async () => {
-  try {
-    const response = await api("/api/expenses/categories");
+    const response = await api("/api/expenses/categories?status=ACTIVE");
     const result = await response.json();
 
     if (!response.ok) {
       throw new Error(
-        result.message || "Failed to load categories"
+        result.error || result.message || "Failed to load expense categories"
       );
     }
 
-    const rows = Array.isArray(result.data)
-      ? result.data
-      : Array.isArray(result.categories)
-        ? result.categories
-        : [];
+    setCategories(Array.isArray(result.data) ? result.data : []);
+  }, []);
 
-    setCategories(rows);
-  } catch (error) {
-    console.error("Category loading error:", error);
-    setCategories([]);
-    throw error;
-  }
-}, []);
-
-  // Load expenses.
+  // --------------------------------------------------
+  // API: LOAD EXPENSES
+  // --------------------------------------------------
   const loadExpenses = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -113,28 +100,22 @@ function Generalexpences() {
       const params = new URLSearchParams();
 
       if (search.trim()) params.set("search", search.trim());
-
       if (voucherSearch.trim()) {
         params.set("search", voucherSearch.trim());
       }
-
       if (fromDate) params.set("from_date", fromDate);
       if (toDate) params.set("to_date", toDate);
-
       if (paymentFilter !== "ALL") {
         params.set("payment_mode", paymentFilter);
       }
-
       if (statusFilter !== "ALL") {
         params.set("status", statusFilter);
       }
 
       const query = params.toString();
-
       const response = await api(
         `/api/expenses${query ? `?${query}` : ""}`
       );
-
       const result = await response.json();
 
       if (!response.ok) {
@@ -149,14 +130,7 @@ function Generalexpences() {
     } finally {
       setLoading(false);
     }
-  }, [
-    search,
-    voucherSearch,
-    fromDate,
-    toDate,
-    paymentFilter,
-    statusFilter,
-  ]);
+  }, [search, voucherSearch, fromDate, toDate, paymentFilter, statusFilter]);
 
   useEffect(() => {
     async function loadData() {
@@ -172,7 +146,9 @@ function Generalexpences() {
     loadData();
   }, [loadCategories, loadExpenses]);
 
-  // Form handlers.
+  // --------------------------------------------------
+  // FORM HANDLERS
+  // --------------------------------------------------
   function updateField(event) {
     const { name, value, files } = event.target;
 
@@ -182,49 +158,52 @@ function Generalexpences() {
     }));
   }
 
-  // Open new expense form.
-  async function openNewForm() {
+ async function openNewForm() {
     setEditingId(null);
     setError("");
     setSuccess("");
     setGeneratedVoucherNo("");
 
     setForm({
-      ...initialForm,
-      date: new Date().toISOString().split("T")[0],
-      category: activeCategories[0]
-        ? String(activeCategories[0].category_id)
-        : "",
+        ...initialForm,
+        date: new Date().toISOString().split("T")[0],
+        category: activeCategories[0]
+            ? String(activeCategories[0].category_id)
+            : "",
     });
 
     setShowForm(true);
 
     try {
-      const response = await api("/api/expenses/next-voucher-no");
-      const result = await response.json();
+        const response = await api("/api/expenses/next-voucher-no");
+        const result = await response.json();
 
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Failed to generate voucher number"
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Failed to generate voucher number"
+            );
+        }
+
+        setGeneratedVoucherNo(
+            result.data?.voucher_no || ""
         );
-      }
-
-      setGeneratedVoucherNo(result.data?.voucher_no || "");
     } catch (err) {
-      setError(err.message || "Failed to generate voucher number");
+        setError(err.message || "Failed to generate voucher number");
     }
-  }
+}
+
 
   function closeForm() {
-    setShowForm(false);
-    setEditingId(null);
-    setForm({ ...initialForm });
-  }
+  setShowForm(false);
+  setEditingId(null);
+  setForm({ ...initialForm });
+}
 
-  // Create or update expense.
+  // --------------------------------------------------
+  // API: CREATE OR UPDATE EXPENSE
+  // --------------------------------------------------
   async function saveExpense(event) {
     event.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -253,25 +232,32 @@ function Generalexpences() {
       return;
     }
 
-    const payload = {
-      expense_date: form.date,
-      expense_name: form.name.trim(),
-      expense_type: selectedCategory.category_type,
-      category_id: Number(form.category),
-      amount,
-      tds_rate: tdsRate,
-      tds_amount: tdsAmount,
-      net_amount: netAmount,
-      payment_mode: form.paymentMode,
-      mobile: form.mobile.trim() || null,
-      remarks: form.remarks.trim(),
-    };
+  const payload = {
+  expense_date: form.date,
+  expense_name: form.name.trim(),
+  expense_type: selectedCategory.category_type,
+  category_id: Number(form.category),
+  amount,
+  tds_rate: tdsRate,
+  tds_amount: tdsAmount,
+  net_amount: netAmount,
+  payment_mode: form.paymentMode,
+  mobile: form.mobile.trim() || null,
+  remarks: form.remarks.trim(),
+};
 
     setSaving(true);
 
+    console.log("Expense Payload:", payload);
+console.log("TDS Calculation:", {
+  amount,
+  tdsRate,
+  tdsAmount,
+  netAmount
+});
+
     try {
       const isEditing = editingId !== null;
-
       const endpoint = isEditing
         ? `/api/expenses/${editingId}`
         : "/api/expenses";
@@ -290,7 +276,6 @@ function Generalexpences() {
       }
 
       closeForm();
-
       setSuccess(
         isEditing
           ? "Expense updated successfully."
@@ -305,7 +290,9 @@ function Generalexpences() {
     }
   }
 
-  // Edit expense.
+  // --------------------------------------------------
+  // EDIT EXPENSE
+  // --------------------------------------------------
   function editExpense(expense) {
     if (["APPROVED", "REJECTED"].includes(expense.status)) {
       setError("Approved or rejected expenses cannot be edited.");
@@ -317,22 +304,24 @@ function Generalexpences() {
     setEditingId(expense.expense_id);
 
     setForm({
-      date: expense.expense_date || "",
-      name: expense.expense_name || "",
-      type: expense.expense_type || "DIRECT",
-      category: String(expense.category_id || ""),
-      amount: String(expense.amount ?? ""),
-      tdsRate: String(expense.tds_rate ?? 0),
-      paymentMode: expense.payment_mode || "CASH",
-      mobile: expense.mobile || "",
-      remarks: expense.remarks || "",
-      attachment: null,
-    });
+  date: expense.expense_date || "",
+  name: expense.expense_name || "",
+  type: expense.expense_type || "DIRECT",
+  category: String(expense.category_id || ""),
+  amount: String(expense.amount ?? ""),
+  tdsRate: String(expense.tds_rate ?? 0),
+  paymentMode: expense.payment_mode || "CASH",
+  mobile: expense.mobile || "",
+  remarks: expense.remarks || "",
+  attachment: null,
+});
 
     setShowForm(true);
   }
 
-  // Approve expense.
+  // --------------------------------------------------
+  // API: APPROVE EXPENSE
+  // --------------------------------------------------
   async function approveExpense(expenseId) {
     const confirmed = window.confirm(
       "Are you sure you want to approve this expense?"
@@ -364,7 +353,9 @@ function Generalexpences() {
     }
   }
 
-  // Date and currency helpers.
+  // --------------------------------------------------
+  // DATE AND CURRENCY HELPERS
+  // --------------------------------------------------
   function formatDate(value) {
     if (!value) return "—";
 
@@ -384,15 +375,15 @@ function Generalexpences() {
   }
 
   function paymentLabel(value) {
-    return (
-      PAYMENT_MODES.find((mode) => mode.value === value)?.label || value
-    );
+    return PAYMENT_MODES.find((mode) => mode.value === value)?.label || value;
   }
 
-  // Client-side filtering.
+  // --------------------------------------------------
+  // CLIENT-SIDE FILTERING
+  // --------------------------------------------------
   const filteredExpenses = useMemo(() => {
-    const query = String(search ?? "").trim().toLowerCase();
-    const voucherQuery = String(voucherSearch ?? "").trim().toLowerCase();
+    const query = search.trim().toLowerCase();
+    const voucherQuery = voucherSearch.trim().toLowerCase();
 
     return expenses.filter((expense) => {
       const matchesSearch = [
@@ -402,7 +393,6 @@ function Generalexpences() {
         expense.remarks,
       ]
         .filter(Boolean)
-        .map((value) => String(value))
         .join(" ")
         .toLowerCase()
         .includes(query);
@@ -444,6 +434,9 @@ function Generalexpences() {
     statusFilter,
   ]);
 
+  // --------------------------------------------------
+  // UI
+  // --------------------------------------------------
   return (
     <main className="ge-page">
       <header className="ge-header">
@@ -549,8 +542,8 @@ function Generalexpences() {
                 <th>Voucher No</th>
                 <th>Amount</th>
                 <th>TDS Rate</th>
-                <th>TDS Amount</th>
-                <th>Net Amount</th>
+<th>TDS Amount</th>
+<th>Net Amount</th>
                 <th>Name</th>
                 <th>Type</th>
                 <th>Expense Category</th>
@@ -575,9 +568,9 @@ function Generalexpences() {
                     <td>{formatDate(expense.expense_date)}</td>
                     <td>{expense.voucher_no}</td>
                     <td>{currency(expense.amount)}</td>
-                    <td>{Number(expense.tds_rate ?? 0)}%</td>
-                    <td>{currency(expense.tds_amount)}</td>
-                    <td>{currency(expense.net_amount)}</td>
+<td>{Number(expense.tds_rate ?? 0)}%</td>
+<td>{currency(expense.tds_amount)}</td>
+<td>{currency(expense.net_amount)}</td>
                     <td>{expense.expense_name}</td>
                     <td>{expense.expense_type}</td>
                     <td>{expense.category?.category_name || "—"}</td>
@@ -609,9 +602,7 @@ function Generalexpences() {
                         {expense.status === "PENDING" && (
                           <button
                             type="button"
-                            onClick={() =>
-                              approveExpense(expense.expense_id)
-                            }
+                            onClick={() => approveExpense(expense.expense_id)}
                             title="Approve expense"
                           >
                             ✓
@@ -623,7 +614,7 @@ function Generalexpences() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="14" className="ge-empty">
+                  <td colSpan="12" className="ge-empty">
                     No expenses found. Click + to create your first voucher.
                   </td>
                 </tr>
@@ -674,20 +665,19 @@ function Generalexpences() {
             <form onSubmit={saveExpense}>
               <div className="ge-form-grid">
                 <label>
-                  Voucher No
-                  <input
-                    type="text"
-                    value={
-                      editingId
-                        ? expenses.find(
-                            (item) => item.expense_id === editingId
-                          )?.voucher_no || ""
-                        : generatedVoucherNo || "Generating..."
-                    }
-                    disabled
-                  />
-                </label>
-
+    Voucher No
+    <input
+        type="text"
+        value={
+            editingId
+                ? expenses.find(
+                    (item) => item.expense_id === editingId
+                )?.voucher_no || ""
+                : generatedVoucherNo || "Generating..."
+        }
+        disabled
+    />
+</label>
                 <label>
                   Date *
                   <input
@@ -731,7 +721,6 @@ function Generalexpences() {
                     value={form.category}
                     onChange={(event) => {
                       const categoryId = event.target.value;
-
                       const category = activeCategories.find(
                         (item) =>
                           String(item.category_id) === categoryId
@@ -745,6 +734,8 @@ function Generalexpences() {
                     }}
                     required
                   >
+                    <option value="">Select expense category</option>
+
                     {activeCategories.map((category) => (
                       <option
                         key={category.category_id}
@@ -774,39 +765,38 @@ function Generalexpences() {
                 </label>
 
                 <label>
-                  TDS Rate *
-                  <select
-                    name="tdsRate"
-                    value={form.tdsRate}
-                    onChange={updateField}
-                    required
-                  >
-                    {TDS_RATES.map((rate) => (
-                      <option key={rate.value} value={rate.value}>
-                        {rate.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+  TDS Rate *
+  <select
+    name="tdsRate"
+    value={form.tdsRate}
+    onChange={updateField}
+    required
+  >
+    {TDS_RATES.map((rate) => (
+      <option key={rate.value} value={rate.value}>
+        {rate.label}
+      </option>
+    ))}
+  </select>
+</label>
 
-                <label>
-                  TDS Amount
-                  <input
-                    type="text"
-                    value={currency(tdsAmount)}
-                    readOnly
-                  />
-                </label>
+<label>
+  TDS Amount
+  <input
+    type="text"
+    value={currency(tdsAmount)}
+    readOnly
+  />
+</label>
 
-                <label>
-                  Net Amount
-                  <input
-                    type="text"
-                    value={currency(netAmount)}
-                    readOnly
-                  />
-                </label>
-
+<label>
+  Net Amount
+  <input
+    type="text"
+    value={currency(netAmount)}
+    readOnly
+  />
+</label>
                 <label>
                   Payment Type *
                   <select
@@ -855,30 +845,27 @@ function Generalexpences() {
                   />
                   <small>
                     Attachment upload is not connected yet.
-                    {form.attachment
-                      ? ` Selected: ${form.attachment.name}`
-                      : ""}
+                    {form.attachment ? ` Selected: ${form.attachment.name}` : ""}
                   </small>
                 </label>
               </div>
 
               <div className="ge-form-summary">
-                <div>
-                  <span>Gross Amount:</span>
-                  <strong>{currency(amount)}</strong>
-                </div>
+  <div>
+    <span>Gross Amount:</span>
+    <strong>{currency(amount)}</strong>
+  </div>
 
-                <div>
-                  <span>TDS ({tdsRate}%):</span>
-                  <strong>{currency(tdsAmount)}</strong>
-                </div>
+  <div>
+    <span>TDS ({tdsRate}%):</span>
+    <strong>{currency(tdsAmount)}</strong>
+  </div>
 
-                <div>
-                  <span>Net Payable:</span>
-                  <strong>{currency(netAmount)}</strong>
-                </div>
-              </div>
-
+  <div>
+    <span>Net Payable:</span>
+    <strong>{currency(netAmount)}</strong>
+  </div>
+</div>
               <footer className="ge-modal-actions">
                 <button
                   type="button"
