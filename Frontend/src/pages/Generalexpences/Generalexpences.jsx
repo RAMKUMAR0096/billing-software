@@ -80,12 +80,15 @@ function Generalexpences() {
 
   // Load expense categories.
   const loadCategories = useCallback(async () => {
-    const response = await api("/api/expenses/categories?status=ACTIVE");
+  try {
+    const response = await api("/api/expenses/categories");
     const result = await response.json();
+
+    console.log("Expense Categories API:", result);
 
     if (!response.ok) {
       throw new Error(
-        result.error || result.message || "Failed to load expense categories"
+        result.message || "Failed to load categories"
       );
     }
 
@@ -96,7 +99,12 @@ function Generalexpences() {
         : [];
 
     setCategories(rows);
-  }, []);
+  } catch (error) {
+    console.error("Category loading error:", error);
+    setCategories([]);
+    throw error;
+  }
+}, []);
 
   // Load expenses.
   const loadExpenses = useCallback(async () => {
