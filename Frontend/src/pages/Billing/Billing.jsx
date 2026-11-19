@@ -33,22 +33,38 @@ function Billing() {
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
-          const formattedBills = data.bills.map((b) => ({
-  id: b.bill_id,
-  billDate: b.bill_date
-    ? new Date(b.bill_date).toISOString().split("T")[0]
-    : "",
-  billNumber:
-    typeof b.bill_number === "string" && b.bill_number.trim()
-      ? b.bill_number
-      : `VVT-${String(b.bill_id).padStart(4, "0")}`,
-  customerName: b.customer_name || "Walk-in",
-  totalAmount: Number(b.total_amount || b.grand_total || 0),
-  amountPaid: Number(b.amount_paid || 0),
-  pending: Number(b.pending || 0),
-  billType: b.bill_type ? b.bill_type.trim().toLowerCase() : "with_gst",
-}));
-          setBills(formattedBills);
+          const formattedBills = data.bills.map((b) => {
+  const rawDate = b.bill_date || b.billDate || b.created_at || "";
+
+  let formattedDate = "";
+
+  if (rawDate) {
+    const dateString = String(rawDate).substring(0, 10);
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+      const [year, month, day] = dateString.split("-");
+      formattedDate = `${day}-${month}-${year}`;
+    }
+  }
+
+  return {
+    id: b.bill_id,
+    billDate: formattedDate,
+    billNumber:
+      typeof b.bill_number === "string" && b.bill_number.trim()
+        ? b.bill_number
+        : `VVT-${String(b.bill_id).padStart(4, "0")}`,
+    customerName: b.customer_name || "Walk-in",
+    totalAmount: Number(b.total_amount || b.grand_total || 0),
+    amountPaid: Number(b.amount_paid || 0),
+    pending: Number(b.pending || 0),
+    billType: b.bill_type
+      ? b.bill_type.trim().toLowerCase()
+      : "with_gst",
+  };
+});
+
+setBills(formattedBills);
         }
       })
       .catch((err) => console.error("Error fetching bills:", err));
