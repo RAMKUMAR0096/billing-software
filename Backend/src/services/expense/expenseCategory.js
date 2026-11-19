@@ -8,10 +8,19 @@ async function getAllCategories(filters = {}) {
         where.category_type = filters.type;
     }
 
-    // Default to ACTIVE categories
-   if (filters.status) {
-    where.status = filters.status;
-}
+    if (filters.status) {
+        if (filters.status.toUpperCase() === 'ACTIVE') {
+            where.status = {
+                [Op.or]: ['ACTIVE', '1', 1]
+            };
+        } else if (filters.status.toUpperCase() === 'INACTIVE') {
+            where.status = {
+                [Op.or]: ['INACTIVE', '0', 0]
+            };
+        } else {
+            where.status = filters.status;
+        }
+    }
 
     if (filters.search) {
         where.category_name = {
