@@ -72,7 +72,7 @@ async function listItems(query = {}) {
             required: false,
             where: activeWhere()
         }],
-        order: [['item_id', 'ASC']],
+        order: [['item_code', 'ASC']],
         mapRows: (rows) => rows.map((item) => ({
             ...item,
             tiers: item.tiers || []
