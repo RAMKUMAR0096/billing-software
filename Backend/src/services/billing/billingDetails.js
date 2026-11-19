@@ -262,6 +262,7 @@ function mapBillItems(details = []) {
         sgst_amount: detail.sgst_amount,
         total_amount: detail.total_amount,
         productName: detail.item?.item_name,
+        uom: detail.item?.uom || detail.item?.unit || '',
     }));
 }
 

@@ -32,7 +32,7 @@ function Billing() {
     api("/api/bills")
       .then((res) => res.json())
       .then((data) => {
-        console.log("Bill API response:", data.bills);
+        // console.log("Bill API response:", data.bills);
         if (data.success) {
           const formattedBills = data.bills.map((b) => {
   const rawDate = b.bill_date || b.billDate || b.created_at || "";
