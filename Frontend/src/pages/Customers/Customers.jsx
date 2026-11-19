@@ -123,26 +123,56 @@ useEffect(() => {
     }));
   };
 
-  const handleSubmit = async (e) => {
+ 
+
+const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
-    console.log("Customer form payload:", form);
+    const isExistingCustomer = !!form.selectedCompanyName;
+
+    const customerName = isExistingCustomer
+      ? form.selectedCompanyName
+      : form.companyName.trim();
+
+    if (!customerName) {
+      toast.error("Please select an existing company or enter a new customer name");
+      return;
+    }
+
+    const payload = {
+      code: form.code,
+      customer_name: customerName,
+      company_name: isExistingCustomer
+        ? form.selectedCompanyName
+        : "",
+      contactPerson: form.contactPerson,
+      mobile: form.mobile,
+      phone: form.phone,
+      email: form.email,
+      country: form.country,
+      state: form.state,
+      city: form.city,
+      address1: form.address1,
+      address2: form.address2,
+      bankName: form.bankName,
+      bankAccount: form.bankAccount,
+      ifscCode: form.ifscCode,
+      type: form.type,
+      subType: form.subType,
+      serviceStartDate: form.serviceStartDate,
+      isActive: form.isActive,
+    };
 
     const response = await api("/api/customers", {
       method: "POST",
-      body: JSON.stringify(form),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
 
-    console.log("HTTP status:", response.status);
-    console.log("Backend response:", data);
-
     if (!response.ok || !data.success) {
-      toast.error(
-        data.message || data.error || "Failed to save customer"
-      );
+      toast.error(data.message || data.error || "Failed to save customer");
       return;
     }
 
@@ -156,11 +186,14 @@ useEffect(() => {
     }
 
     navigate("/customers");
+
   } catch (error) {
     console.error("Customer save error:", error);
     toast.error("Could not connect to the backend server.");
   }
 };
+
+
 
   return (
     <div className="customer-page">
@@ -205,14 +238,14 @@ useEffect(() => {
 </div>
 
 <div className="form-group">
-  <label>Customer Name</label>
+  <label>Company Name</label>
   <input
   type="text"
   name="companyName"
   value={form.companyName ?? ""}
   onChange={handleChange}
-  placeholder="Enter company name"
-  required
+  placeholder="Enter new customer name"
+  required={!form.selectedCompanyName}
 />
 </div>
 
@@ -240,11 +273,12 @@ useEffect(() => {
         ) || null
     }
     onChange={(selectedOption) =>
-      setForm((prev) => ({
-        ...prev,
-        selectedCompanyName: selectedOption?.value || "",
-      }))
-    }
+  setForm((prev) => ({
+    ...prev,
+    selectedCompanyName: selectedOption?.value || "",
+    companyName: "",
+  }))
+}
     options={[
       ...companyList.map((company) => ({
         value: company.company_name,
