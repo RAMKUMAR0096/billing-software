@@ -85,22 +85,44 @@ function Generalexpences() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        result.message || "Failed to load categories"
-      );
+      throw new Error(result.message || "Failed to load categories");
     }
 
-    const rows = Array.isArray(result.data)
-      ? result.data
-      : Array.isArray(result.categories)
-        ? result.categories
-        : [];
+    const rows = Array.isArray(result)
+      ? result
+      : Array.isArray(result.data)
+        ? result.data
+        : Array.isArray(result.categories)
+          ? result.categories
+          : [];
 
-    setCategories(rows);
+    const activeRows = rows.filter(
+      (category) =>
+        category.status === 1 ||
+        category.status === "1" ||
+        category.status === "ACTIVE"
+    );
+
+    setCategories(activeRows);
+
+    setForm((previous) => ({
+      ...previous,
+      category:
+        previous.category &&
+        activeRows.some(
+          (item) =>
+            String(item.category_id) === String(previous.category)
+        )
+          ? previous.category
+          : activeRows.length > 0
+            ? String(activeRows[0].category_id)
+            : "",
+    }));
+
+    console.log("Active expense categories:", activeRows);
   } catch (error) {
     console.error("Category loading error:", error);
     setCategories([]);
-    throw error;
   }
 }, []);
 
