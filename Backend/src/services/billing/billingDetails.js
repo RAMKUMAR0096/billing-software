@@ -211,18 +211,18 @@ async function processBillItems(items = [], selectedBillType) {
         const isCustomProduct = CUSTOM_PRODUCT_CODES.includes(productCode);
 
         let unitPrice = Number(cartItem.unit_price ?? 0);
-        let totalItemPrice;
+let totalItemPrice;
 
-        if (isCustomProduct) {
-            totalItemPrice = calculateCustomPrice(productCode, qty, weightKg);
-            unitPrice = totalItemPrice / qty;
-        } else {
-            if (!Number.isFinite(unitPrice) || unitPrice < 0) {
-                throw new Error('Unit price must be zero or greater');
-            }
+if (isCustomProduct) {
+    totalItemPrice = calculateCustomPrice(productCode, qty, weightKg);
+    unitPrice = totalItemPrice / qty;
+} else {
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+        throw new Error('Unit price must be zero or greater');
+    }
 
-            totalItemPrice = unitPrice * qty;
-        }
+    totalItemPrice = unitPrice * qty;
+}
 
         const netAmt = Number(totalItemPrice.toFixed(2));
 
