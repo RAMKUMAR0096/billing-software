@@ -26,7 +26,7 @@ async function listBills(query = {}) {
             const grandTotal = Number(bill.grand_total || 0);
             return {
                 bill_id: bill.bill_id,
-                bill_date: bill.bill_date,
+                bill_date: bill.bill_date || bill.createdAt || bill.created_at || null,
                 bill_number: bill.bill_number,
                 customer_name: bill.customer?.customer_name || 'Walk-in',
                 total_amount: bill.grand_total,
@@ -130,6 +130,7 @@ async function createBill(body) {
         const bill = await Billing.create(
     {
         customer_id,
+        bill_date: new Date(),
         sub_total,
         cgst_total,
         sgst_total,
