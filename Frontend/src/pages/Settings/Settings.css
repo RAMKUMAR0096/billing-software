@@ -1,0 +1,37 @@
+.settings-page {
+  padding: 25px;
+}
+
+.settings-card {
+  background: #ffffff;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  max-width: 500px;
+}
+
+.settings-card h2 {
+  margin-top: 0;
+  color: #222;
+}
+
+.settings-card p {
+  color: #666;
+  line-height: 1.6;
+}
+
+.manual-button {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 10px 20px;
+  background: #2563eb;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.manual-button:hover {
+  background: #1d4ed8;
+}
