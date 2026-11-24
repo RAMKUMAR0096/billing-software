@@ -3,7 +3,7 @@ import Layout from "../../components/Layout/AppLayout";
 import "./Settings.css";
 
 function Settings() {
-  const manualUrl = "/documents/Billing_Software_User_Manual.pdf";
+  const manualUrl = "/assets/Billing_Software.pdf";
 
   return (
     <Layout>
