@@ -1,10 +1,9 @@
 
 import Layout from "../../components/Layout/AppLayout";
 import "./Settings.css";
+import manualPdf from "../../api/Billing_Software.pdf";
 
 function Settings() {
-  const manualUrl = "/api/Billing_Software.pdf";
-
   return (
     <Layout>
       <div className="settings-page">
@@ -19,7 +18,7 @@ function Settings() {
           </p>
 
           <a
-            href={manualUrl}
+            href={manualPdf}
             target="_blank"
             rel="noopener noreferrer"
             className="manual-button"
