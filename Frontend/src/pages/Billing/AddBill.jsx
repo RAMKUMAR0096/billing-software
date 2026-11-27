@@ -30,11 +30,28 @@ const CUSTOM_PRODUCT_CODES = [
   "VVT0040", "VVT0041", "VVT0042", "VVT0043",
 ];
 
+
 const isWeightBasedProduct = (productCode, qty) => {
   const quantity = Number(qty) || 0;
 
-  if (["VVT0001", "VVT0005"].includes(productCode)) {
-    return quantity >= 5;
+  // These products always calculate using quantity only.
+  if (
+    [
+      "VVT0001",
+      "VVT0005",
+      "VVT0016",
+      "VVT0017",
+      "VVT0018",
+      "VVT0019",
+      "VVT0020",
+      "VVT0021",
+      "VVT0022",
+      "VVT0023",
+      "VVT0032",
+      "VVT0034",
+    ].includes(productCode)
+  ) {
+    return false;
   }
 
   if (["VVT0002", "VVT0006"].includes(productCode)) {
@@ -45,10 +62,6 @@ const isWeightBasedProduct = (productCode, qty) => {
     ["VVT0003", "VVT0004", "VVT0007", "VVT0008"].includes(productCode)
   ) {
     return quantity >= 2;
-  }
-
-  if (["VVT0032", "VVT0034"].includes(productCode)) {
-    return false;
   }
 
   if (["VVT0036", "VVT0039"].includes(productCode)) {
@@ -68,6 +81,7 @@ const isWeightBasedProduct = (productCode, qty) => {
     "VVT0043",
   ].includes(productCode);
 };
+
 
 const calculateProductPrice = (productCode, qty, weightKg) => {
   const quantity = Number(qty) || 0;
