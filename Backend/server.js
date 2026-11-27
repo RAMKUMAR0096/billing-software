@@ -11,8 +11,10 @@ async function start() {
         console.log('Database connected');
 
         // Create missing tables from Sequelize models
-        await sequelize.sync();
-        console.log('Database tables synchronized');
+        if (process.env.NODE_ENV !== 'production') {
+    await sequelize.sync();
+    console.log('Database tables synchronized');
+}
 
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
