@@ -22,17 +22,19 @@ function calculateCustomPrice(productCode, qty, weightKg) {
 
     switch (productCode) {
         // Existing Can and Bag products
-        case 'VVT0001':
-        case 'VVT0005':
-            if (qty === 1) {
-                total = 50;
-            } else if (qty <= 4) {
-                total = qty * 40;
-            } else {
-                requireWeight();
-                total = qty * weightKg * 1.25;
-            }
-            break;
+        
+// Can and Bag products - quantity-based pricing
+case 'VVT0001':
+case 'VVT0005':
+    if (qty === 1) {
+        total = 50;
+    } else if (qty <= 4) {
+        total = qty * 40;
+    } else {
+        total = qty * 30;
+    }
+    break;
+
 
         case 'VVT0002':
         case 'VVT0006':
