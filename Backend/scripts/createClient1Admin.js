@@ -1,9 +1,9 @@
 
 require('dotenv').config({ path: '.env.client1' });
 
-const { sequelize, Role, RolePermission, User } = require('./src/models');
-const { hashPassword } = require('./src/utils/password');
-const { STATUS } = require('./src/utils/status');
+const { sequelize, Role, RolePermission, User } = require('../src/models');
+const { hashPassword } = require('../src/utils/password');
+const { STATUS } = require('../src/utils/status');
 const readline = require('readline');
 
 const permissions = [
