@@ -475,23 +475,39 @@ function AddBill() {
     });
   };
 
-  // Calculate final total using the editable unit price.
-  const getItemTotal = (item) => {
-    return Number(item.qty || 0) * Number(item.price || 0);
-  };
+ // Calculate final total.
+const getItemTotal = (item) => {
+  if (
+    CUSTOM_PRODUCT_CODES.includes(item.productCode) &&
+    !item.priceEdited
+  ) {
+    return calculateProductPrice(
+      item.productCode,
+      Number(item.qty || 0),
+      Number(item.kg || 0)
+    ).total;
+  }
 
-  const filledItems = items.filter(
-    (item) =>
-      item.productName &&
-      item.item_id &&
-      Number(item.qty) > 0
+  // Use editable unit price for normal or manually edited products.
+  return Number(
+    (
+      Number(item.qty || 0) *
+      Number(item.price || 0)
+    ).toFixed(2)
   );
+};
 
-  const totalAmount = filledItems.reduce(
-    (sum, item) => sum + getItemTotal(item),
-    0
-  );
+const filledItems = items.filter(
+  (item) =>
+    item.productName &&
+    item.item_id &&
+    Number(item.qty) > 0
+);
 
+const totalAmount = filledItems.reduce(
+  (sum, item) => sum + getItemTotal(item),
+  0
+);
   const totalGST = 0;
   const extraChargesAmount = Math.max(0, Number(extraCharges) || 0);
   const grandTotal = totalAmount + totalGST + extraChargesAmount;
