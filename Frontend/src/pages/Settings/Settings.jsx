@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import "./Settings.css";
 
 import pdfFile from "../../api/Billing_Software.pdf";
-import videoFile from "../../api/Billing_Software_Updated_Compressed.mp4";
+import videoFile from "../../api/Billing_record.mp4";
 
 function Settings() {
   const [showPdf, setShowPdf] = useState(false);
