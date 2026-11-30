@@ -94,7 +94,7 @@ function CustomerList() {
             className="add-button"
             onClick={() => navigate("/customers/add")}
           >
-            +
+            =
           </button>
         </div>
       </div>
