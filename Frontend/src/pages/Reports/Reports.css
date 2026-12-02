@@ -262,9 +262,81 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+.report-searchable-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-searchable-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.report-single-filter.report-searchable-field label {
+  font-size: 13px;
+  color: #475569;
+}
+
+.report-type-field {
+  max-width: 350px;
+}
+
+.report-search-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.report-search-dropdown li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.report-search-dropdown li:hover,
+.report-search-dropdown li.selected {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.report-search-dropdown li small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.report-search-dropdown li.report-search-empty {
+  color: #64748b;
+  cursor: default;
+}
+
+.report-search-dropdown li.report-search-empty:hover {
+  background: transparent;
+  color: #64748b;
+}
+
 @media (max-width: 768px) {
   .report-single-filter,
-  .report-single-filter select {
+  .report-single-filter select,
+  .report-type-field {
     max-width: 100%;
   }
 }

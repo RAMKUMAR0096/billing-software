@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/client";
 import "./Generalexpences.css";
 
@@ -52,6 +52,9 @@ function Generalexpences() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [generatedVoucherNo, setGeneratedVoucherNo] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const categoryFieldRef = useRef(null);
 
   // --------------------------------------------------
   // ACTIVE EXPENSE CATEGORIES
@@ -69,6 +72,17 @@ function Generalexpences() {
     (category) =>
       String(category.category_id) === String(form.category)
   );
+
+  const filteredCategoryOptions = useMemo(() => {
+    const query = categorySearch.trim().toLowerCase();
+    if (!query) return activeCategories;
+
+    return activeCategories.filter((category) => {
+      const name = String(category.category_name || "").toLowerCase();
+      const type = String(category.category_type || "").toLowerCase();
+      return name.includes(query) || type.includes(query);
+    });
+  }, [activeCategories, categorySearch]);
 
   // --------------------------------------------------
   // AMOUNT AND TDS CALCULATION
@@ -184,6 +198,22 @@ function Generalexpences() {
     loadData();
   }, [loadCategories, loadExpenses]);
 
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        categoryFieldRef.current &&
+        !categoryFieldRef.current.contains(event.target)
+      ) {
+        setShowCategoryDropdown(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
   // --------------------------------------------------
   // FORM HANDLERS
   // --------------------------------------------------
@@ -199,6 +229,32 @@ function Generalexpences() {
     }));
   }
 
+  function handleCategorySearchChange(event) {
+    const value = event.target.value;
+    const normalized = value.trim().toLowerCase();
+    const exactMatch = activeCategories.find(
+      (item) => String(item.category_name || "").trim().toLowerCase() === normalized
+    );
+
+    setCategorySearch(value);
+    setShowCategoryDropdown(true);
+    setForm((previous) => ({
+      ...previous,
+      category: exactMatch ? String(exactMatch.category_id) : "",
+      type: exactMatch?.category_type || "DIRECT",
+    }));
+  }
+
+  function selectCategory(category) {
+    setCategorySearch(category.category_name || "");
+    setShowCategoryDropdown(false);
+    setForm((previous) => ({
+      ...previous,
+      category: String(category.category_id),
+      type: category.category_type || "DIRECT",
+    }));
+  }
+
   // --------------------------------------------------
   // OPEN NEW EXPENSE FORM
   // --------------------------------------------------
@@ -207,6 +263,8 @@ function Generalexpences() {
     setError("");
     setSuccess("");
     setGeneratedVoucherNo("");
+    setCategorySearch("");
+    setShowCategoryDropdown(false);
 
     setForm({
       ...initialForm,
@@ -238,6 +296,8 @@ function Generalexpences() {
   function closeForm() {
     setShowForm(false);
     setEditingId(null);
+    setCategorySearch("");
+    setShowCategoryDropdown(false);
     setForm({ ...initialForm });
   }
 
@@ -359,6 +419,14 @@ function Generalexpences() {
       remarks: expense.remarks || "",
       attachment: null,
     });
+
+    const matchedCategory = activeCategories.find(
+      (item) => String(item.category_id) === String(expense.category_id)
+    );
+    setCategorySearch(
+      expense.category?.category_name || matchedCategory?.category_name || ""
+    );
+    setShowCategoryDropdown(false);
 
     setShowForm(true);
   }
@@ -761,43 +829,62 @@ function Generalexpences() {
                   />
                 </label>
 
-                {/* EXPENSE CATEGORY DROPDOWN */}
-                <label>
+                {/* EXPENSE CATEGORY SEARCHABLE TEXTBOX */}
+                <label ref={categoryFieldRef} className="ge-category-autocomplete">
                   Expense Category *
-                  <select
-                    name="category"
-                    value={form.category}
-                    onChange={(event) => {
-                      const categoryId = event.target.value;
-
-                      const category = activeCategories.find(
-                        (item) =>
-                          String(item.category_id) === categoryId
-                      );
-
-                      setForm((previous) => ({
-                        ...previous,
-                        category: categoryId,
-                        type: category?.category_type || "DIRECT",
-                      }));
+                  <input
+                    type="text"
+                    name="categorySearch"
+                    value={categorySearch}
+                    onChange={handleCategorySearchChange}
+                    onFocus={() => setShowCategoryDropdown(true)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        setShowCategoryDropdown(false);
+                      }
                     }}
+                    placeholder="Type to search expense category..."
+                    autoComplete="off"
                     required
-                  >
-                    <option value="">Select expense category</option>
+                  />
 
-                    {activeCategories.map((category) => (
-                      <option
-                        key={category.category_id}
-                        value={String(category.category_id)}
-                      >
-                        {category.category_name} (
-                        {category.category_type === "DIRECT"
-                          ? "Direct"
-                          : "Indirect"}
-                        )
-                      </option>
-                    ))}
-                  </select>
+                  {showCategoryDropdown && (
+                    <ul className="ge-category-dropdown" role="listbox">
+                      {filteredCategoryOptions.length > 0 ? (
+                        filteredCategoryOptions.map((category) => (
+                          <li
+                            key={category.category_id}
+                            role="option"
+                            aria-selected={
+                              String(form.category) === String(category.category_id)
+                            }
+                            className={
+                              String(form.category) === String(category.category_id)
+                                ? "selected"
+                                : ""
+                            }
+                            onMouseDown={(event) => {
+                              event.preventDefault();
+                              selectCategory(category);
+                            }}
+                          >
+                            <span>{category.category_name}</span>
+                            <small>
+                              {category.category_type === "DIRECT"
+                                ? "Direct"
+                                : "Indirect"}
+                            </small>
+                          </li>
+                        ))
+                      ) : (
+                        <li className="ge-category-empty">
+                          {activeCategories.length === 0
+                            ? "No active expense categories found."
+                            : "No matching expense category found."}
+                        </li>
+                      )}
+                    </ul>
+                  )}
 
                   {activeCategories.length === 0 && (
                     <small>

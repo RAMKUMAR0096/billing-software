@@ -222,7 +222,7 @@ function AddBill() {
     customer_id: "",
     fromCustomer: "VETRIVELVAN TRANSPORT",
     billNumber: "",
-    billDate: new Date().toISOString().split("T")[0],
+    billDate: new Date().toLocaleDateString("en-GB"),
   });
 
   const [items, setItems] = useState([{ ...emptyItem }]);

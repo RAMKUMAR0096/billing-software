@@ -4,6 +4,7 @@ const app = require('./src/app');
 const { sequelize } = require('./src/models');
 
 const PORT = process.env.PORT || 3000;
+console.log(PORT)
 
 async function start() {
     try {

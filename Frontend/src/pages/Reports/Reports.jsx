@@ -1,10 +1,116 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/client";
 import "./Reports.css";
 
+const REPORT_OPTIONS = [
+  { value: "billing", label: "Billing Report" },
+  { value: "expenses", label: "General Expenses Report" },
+];
+
+function SearchableSelect({
+  id,
+  label,
+  placeholder,
+  searchText,
+  selectedValue,
+  options,
+  onSearchChange,
+  onSelect,
+  disabled = false,
+  emptyMessage = "No matching options found.",
+  className = "",
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isFiltering, setIsFiltering] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false);
+        setIsFiltering(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  const visibleOptions = useMemo(() => {
+    const query = searchText.trim().toLowerCase();
+    if (!isFiltering || !query) return options;
+
+    return options.filter((option) => {
+      const text = `${option.label} ${option.meta || ""}`.toLowerCase();
+      return text.includes(query);
+    });
+  }, [options, searchText, isFiltering]);
+
+  return (
+    <div ref={containerRef} className={`report-searchable-field ${className}`.trim()}>
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        type="text"
+        value={searchText}
+        placeholder={placeholder}
+        disabled={disabled}
+        autoComplete="off"
+        onFocus={() => {
+          setIsOpen(true);
+          setIsFiltering(false);
+        }}
+        onChange={(event) => {
+          setIsOpen(true);
+          setIsFiltering(true);
+          onSearchChange(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setIsOpen(false);
+            setIsFiltering(false);
+          }
+        }}
+      />
+
+      {isOpen && !disabled && (
+        <ul className="report-search-dropdown" role="listbox">
+          {visibleOptions.length > 0 ? (
+            visibleOptions.map((option) => {
+              const isSelected = String(selectedValue) === String(option.value);
+              return (
+                <li
+                  key={option.value || "__all__"}
+                  role="option"
+                  aria-selected={isSelected}
+                  className={isSelected ? "selected" : ""}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    onSelect(option);
+                    setIsOpen(false);
+                    setIsFiltering(false);
+                  }}
+                >
+                  <span>{option.label}</span>
+                  {option.meta && <small>{option.meta}</small>}
+                </li>
+              );
+            })
+          ) : (
+            <li className="report-search-empty">{emptyMessage}</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Reports() {
   const [reportType, setReportType] = useState("billing");
+  const [reportSearch, setReportSearch] = useState("Billing Report");
 
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -15,7 +121,9 @@ function Reports() {
 
   // Selected dropdown values
   const [selectedCustomer, setSelectedCustomer] = useState("");
+  const [customerSearch, setCustomerSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
 
   // Report data
   const [reportData, setReportData] = useState([]);
@@ -162,6 +270,28 @@ function Reports() {
       setError("");
       setReportData([]);
 
+      if (!reportType) {
+        throw new Error("Please select a valid report");
+      }
+
+      if (
+        reportType === "billing" &&
+        customerSearch.trim() &&
+        customerSearch.trim().toLowerCase() !== "all customers" &&
+        !selectedCustomer
+      ) {
+        throw new Error("Please select a valid customer");
+      }
+
+      if (
+        reportType === "expenses" &&
+        categorySearch.trim() &&
+        categorySearch.trim().toLowerCase() !== "all categories" &&
+        !selectedCategory
+      ) {
+        throw new Error("Please select a valid expense category");
+      }
+
       if (fromDate && toDate && fromDate > toDate) {
         throw new Error(
           "From Date cannot be after To Date"
@@ -184,14 +314,95 @@ function Reports() {
   // CHANGE REPORT TYPE
   // ==============================
 
-  const handleReportChange = (value) => {
+  const handleReportChange = (value, label = "") => {
     setReportType(value);
+    if (label) {
+      setReportSearch(label);
+    }
 
     setSelectedCustomer("");
+    setCustomerSearch("");
     setSelectedCategory("");
+    setCategorySearch("");
 
     setReportData([]);
     setError("");
+  };
+
+  const customerOptions = useMemo(
+    () => [
+      { value: "", label: "All Customers" },
+      ...customers.map((customer) => ({
+        value: String(customer.customer_id),
+        label: customer.customer_code
+          ? `${customer.customer_name} (${customer.customer_code})`
+          : customer.customer_name
+      })),
+    ],
+    [customers]
+  );
+
+  const categoryOptions = useMemo(
+    () => [
+      { value: "", label: "All Categories" },
+      ...categories.map((category) => ({
+        value: String(category.category_id),
+        label: category.category_name,
+        meta:
+          category.category_type === "DIRECT"
+            ? "Direct"
+            : category.category_type === "INDIRECT"
+              ? "Indirect"
+              : "",
+      })),
+    ],
+    [categories]
+  );
+
+  const handleReportSearchInput = (value) => {
+    setReportSearch(value);
+    const normalized = value.trim().toLowerCase();
+    const exactMatch = REPORT_OPTIONS.find(
+      (option) => option.label.toLowerCase() === normalized
+    );
+    if (exactMatch) {
+      handleReportChange(exactMatch.value, exactMatch.label);
+    } else {
+      setReportType("");
+      setReportData([]);
+    }
+  };
+
+  const handleCustomerSearchInput = (value) => {
+    setCustomerSearch(value);
+    const normalized = value.trim().toLowerCase();
+    if (!normalized || normalized === "all customers") {
+      setSelectedCustomer("");
+      return;
+    }
+
+    const exactMatch = customers.find((customer) => {
+      const name = String(customer.customer_name || "").trim().toLowerCase();
+      const code = String(customer.customer_code || "").trim().toLowerCase();
+      const label = code ? `${name} (${code})` : name;
+      return name === normalized || label === normalized;
+    });
+    setSelectedCustomer(exactMatch ? String(exactMatch.customer_id) : "");
+  };
+
+  const handleCategorySearchInput = (value) => {
+    setCategorySearch(value);
+    const normalized = value.trim().toLowerCase();
+    if (!normalized || normalized === "all categories") {
+      setSelectedCategory("");
+      return;
+    }
+
+    const exactMatch = categories.find(
+      (category) =>
+        String(category.category_name || "").trim().toLowerCase() === normalized
+    );
+    setSelectedCategory(exactMatch ? String(exactMatch.category_id) : "");
   };
 
   // ==============================
@@ -239,74 +450,59 @@ const handlePrint = () => {
 
       <div className="reports-card">
 
-        <label>Select Report</label>
+        <SearchableSelect
+          id="report-type-search"
+          label="Select Report"
+          placeholder="Search report..."
+          searchText={reportSearch}
+          selectedValue={reportType}
+          options={REPORT_OPTIONS}
+          onSearchChange={handleReportSearchInput}
+          onSelect={(option) => handleReportChange(option.value, option.label)}
+          emptyMessage="No matching report found."
+          className="report-type-field"
+        />
 
-        <select
-          value={reportType}
-          onChange={(e) =>
-            handleReportChange(e.target.value)
-          }
-        >
-          <option value="billing">
-            Billing Report
-          </option>
-
-          <option value="expenses">
-            General Expenses Report
-          </option>
-        </select>
-
-        {/* BILLING CUSTOMER DROPDOWN */}
+        {/* BILLING CUSTOMER SEARCHABLE INPUT */}
 
         {reportType === "billing" && (
-          <div className="report-single-filter">
-            <label>Customer Name</label>
-
-            <select
-  value={selectedCustomer}
-  onChange={(e) => setSelectedCustomer(e.target.value)}
->
-  <option value="">All Customers</option>
-
-  {customers.map((customer) => (
-    <option
-      key={customer.customer_id}
-      value={customer.customer_id}
-    >
-      {customer.customer_name} ({customer.customer_code})
-    </option>
-  ))}
-</select>
-          </div>
+          <SearchableSelect
+            id="billing-customer-search"
+            label="Customer Name"
+            placeholder="Type to search customer..."
+            searchText={customerSearch}
+            selectedValue={selectedCustomer}
+            options={customerOptions}
+            onSearchChange={handleCustomerSearchInput}
+            onSelect={(option) => {
+              setSelectedCustomer(option.value);
+              setCustomerSearch(option.value ? option.label : "");
+            }}
+            disabled={dropdownLoading}
+            emptyMessage="No matching customer found."
+            className="report-single-filter"
+          />
         )}
 
-        {/* EXPENSE CATEGORY DROPDOWN */}
+        {/* EXPENSE CATEGORY SEARCHABLE INPUT */}
 
         {reportType === "expenses" && (
-          <div className="report-single-filter">
-            <label>Expense Category</label>
-
-            <select
-              value={selectedCategory}
-              onChange={(e) =>
-                setSelectedCategory(e.target.value)
-              }
-              disabled={dropdownLoading}
-            >
-              <option value="">
-                All Categories
-              </option>
-
-              {categories.map((category) => (
-                <option
-                  key={category.category_id}
-                  value={category.category_id}
-                >
-                  {category.category_name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SearchableSelect
+            id="expense-category-search"
+            label="Expense Category"
+            placeholder="Type to search expense category..."
+            searchText={categorySearch}
+            selectedValue={selectedCategory}
+            options={categoryOptions}
+            onSearchChange={handleCategorySearchInput}
+            onSelect={(option) => {
+              setSelectedCategory(option.value);
+              setCategorySearch(option.value ? option.label : "");
+            }}
+            disabled={dropdownLoading}
+            emptyMessage="No matching expense category found."
+            className="report-single-filter"
+          />
         )}
 
         {/* DATE FILTERS */}

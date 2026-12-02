@@ -13,6 +13,7 @@ const validate = require('../middleware/validate');
 const { roleCreateRules } = require('../middleware/validators');
 const companyMasterRoutes = require('./companyMaster');
 const expenseRoutes = require('./expense');
+const dashboardRoutes = require('./dashboard');
 
 const router = express.Router();
 
@@ -27,6 +28,7 @@ router.use('/items', itemRoutes);
 router.use('/bills', billingRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/company-master', companyMasterRoutes);
+router.use('/dashboard', dashboardRoutes);
 router.post('/roles-with-user', roleCreateRules, validate, createWithUser);
 router.use('/roles', roleRoutes);
 

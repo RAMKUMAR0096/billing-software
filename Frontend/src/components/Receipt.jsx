@@ -27,49 +27,49 @@ function Receipt() {
 
   const [payments, setPayments] = useState([]);
   const [companyInfo, setCompanyInfo] = useState({
-  name: "VETRIVELVAN TRANSPORT",
-  proprietor: "PUSHPARAJ. M",
-  address: "No.19/11, Ettiyamman Kovil Street,\nNear Karur Vaishya Bank,\nL.M.Kuppam,\nAmbur-635802,\nTirupathur District",
-  gstin: "33ATCPP8634J2ZE",
-  pan: "ATCPP8634J",
-  stateCode: "33",
-  phone: "9894388505",
-  bankName: "CANARA BANK",
-  accountNo: "120023794939",
-  ifsc: "CNRB0000959",
-  branch: "AMBUR",
-  logo: ""
-});
+    name: "VETRIVELVAN TRANSPORT",
+    proprietor: "PUSHPARAJ. M",
+    address: "No.19/11, Ettiyamman Kovil Street,\nNear Karur Vaishya Bank,\nL.M.Kuppam,\nAmbur-635802,\nTirupathur District",
+    gstin: "33ATCPP8634J2ZE",
+    pan: "ATCPP8634J",
+    stateCode: "33",
+    phone: "9894388505",
+    bankName: "CANARA BANK",
+    accountNo: "120023794939",
+    ifsc: "CNRB0000959",
+    branch: "AMBUR",
+    logo: ""
+  });
 
   useEffect(() => {
     const savedCompany = localStorage.getItem("companyPrintSetup");
 
-if (savedCompany) {
-  try {
-    const saved = JSON.parse(savedCompany);
+    if (savedCompany) {
+      try {
+        const saved = JSON.parse(savedCompany);
 
-    setCompanyInfo((prev) => ({
-      ...prev,
-      name: saved.name || prev.name,
-      proprietor: saved.proprietor || prev.proprietor,
-      address: saved.address || prev.address,
-      phone: saved.phone || prev.phone,
+        setCompanyInfo((prev) => ({
+          ...prev,
+          name: saved.name || prev.name,
+          proprietor: saved.proprietor || prev.proprietor,
+          address: saved.address || prev.address,
+          phone: saved.phone || prev.phone,
 
-      pan: saved.pan || prev.pan,
-      gstin: saved.gstin || prev.gstin,
-      stateCode: saved.stateCode || prev.stateCode,
+          pan: saved.pan || prev.pan,
+          gstin: saved.gstin || prev.gstin,
+          stateCode: saved.stateCode || prev.stateCode,
 
-      bankName: saved.bankName || prev.bankName,
-      accountNo: saved.accountNo || prev.accountNo,
-      ifsc: saved.ifsc || prev.ifsc,
-      branch: saved.branch || prev.branch,
+          bankName: saved.bankName || prev.bankName,
+          accountNo: saved.accountNo || prev.accountNo,
+          ifsc: saved.ifsc || prev.ifsc,
+          branch: saved.branch || prev.branch,
 
-      logo: saved.logo || prev.logo,
-    }));
-  } catch (e) {
-    console.error("Error parsing company print setup:", e);
-  }
-}
+          logo: saved.logo || prev.logo,
+        }));
+      } catch (e) {
+        console.error("Error parsing company print setup:", e);
+      }
+    }
 
     const fetchBillDetails = async () => {
       try {
@@ -141,17 +141,17 @@ if (savedCompany) {
 
   return (
     <div className="receipt-wrapper">
-      
+
       {/* Top Action Bar */}
       <div className="receipt-actions-bar no-print" style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px", maxWidth: "210mm", margin: "0 auto 20px auto" }}>
-        <button 
-          onClick={() => navigate(-1)} 
+        <button
+          onClick={() => navigate(-1)}
           style={{ padding: "10px 20px", background: "#4b5563", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "14px" }}
         >
           ← Back
         </button>
-        <button 
-          onClick={() => window.print()} 
+        <button
+          onClick={() => window.print()}
           style={{ padding: "10px 20px", background: "#10b981", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "14px" }}
         >
           Print Receipt
@@ -160,121 +160,113 @@ if (savedCompany) {
 
       {/* A4 Strict Container */}
       <div id="printable-receipt" className="receipt-card" style={{ background: "#fff", width: "210mm", height: "297mm", padding: "15mm 20mm", margin: "auto", boxSizing: "border-box", borderRadius: "8px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", overflow: "hidden" }}>
-        
+
         {/* ================= COMPANY HEADER ================= */}
-<div
-  style={{
-    border: "1px solid #1e293b",
-    padding: "12px",
-    marginBottom: "12px",
-  }}
->
-  <div
-    style={{
-      display: "grid",
-      gridTemplateColumns: "130px 1fr 180px",
-      alignItems: "center",
-      gap: "15px",
-    }}
-  >
-    {/* LOGO */}
-    <div style={{ textAlign: "center" }}>
-      {companyInfo.logo ? (
-        <img
-          src={companyInfo.logo}
-          alt="Company Logo"
-          style={{
-            height: "70px",
-            maxWidth: "120px",
-            objectFit: "contain",
-          }}
-        />
-      ) : (
         <div
           style={{
-            fontSize: "11px",
-            color: "#64748b",
-            padding: "10px",
+            border: "1px solid #1e293b",
+            padding: "12px",
+            marginBottom: "12px",
           }}
         >
-          <img src={vete} alt="Default Logo" style={{ height: "70px", maxWidth: "120px", objectFit: "contain" }} />
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "170px 1fr 180px",
+              alignItems: "center",
+              gap: "15px",
+            }}
+          >
+            {/* LOGO */}
+            <div style={{ textAlign: "center" }}>
+              {companyInfo.logo ? (
+                <img
+                  src={companyInfo.logo}
+                  alt="Company Logo"
+                  style={{
+                    height: "110px",
+                    maxWidth: "165px",
+                    objectFit: "contain",
+                  }}
+                />
+              ) : (
+                <img
+                  src={vete}
+                  alt="Default Logo"
+                  style={{
+                    height: "110px",
+                    maxWidth: "165px",
+                    objectFit: "contain",
+                  }}
+                />
+              )}
+            </div>
+
+            {/* COMPANY DETAILS */}
+            <div style={{ textAlign: "center" }}>
+              <h1
+                style={{
+                  margin: "0 0 4px",
+                  fontSize: "21px",
+                  fontWeight: "900",
+                  color: "#111827",
+                }}
+              >
+                {companyInfo.name}
+              </h1>
+
+              <div
+                style={{
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  marginBottom: "4px",
+                  color: "#1f2937",
+                }}
+              >
+                Proprietor : {companyInfo.proprietor}
+              </div>
+
+              <div
+                style={{
+                  fontSize: "11px",
+                  lineHeight: "1.45",
+                  color: "#374151",
+                }}
+              >
+                {String(companyInfo.address || "")
+                  .replace(/,\s*\r?\n+/g, ", ")
+                  .replace(/\r?\n+/g, ", ")}
+              </div>
+            </div>
+
+            {/* TAX DETAILS */}
+            <div
+              style={{
+                borderLeft: "1px solid #cbd5e1",
+                paddingLeft: "12px",
+                fontSize: "11px",
+                lineHeight: "1.7",
+              }}
+            >
+              <div>
+                <strong>PAN:</strong> {companyInfo.pan}
+              </div>
+
+              <div>
+                <strong>GSTIN:</strong> {companyInfo.gstin}
+              </div>
+
+              <div>
+                <strong>STATE CODE:</strong> {companyInfo.stateCode}
+              </div>
+            </div>
+          </div>
         </div>
-      )}
-    </div>
-
-    {/* COMPANY DETAILS */}
-    <div style={{ textAlign: "center" }}>
-      <h1
-        style={{
-          margin: "0 0 4px",
-          fontSize: "23px",
-          fontWeight: "900",
-          color: "#111827",
-        }}
-      >
-        {companyInfo.name}
-      </h1>
-
-      <div
-        style={{
-          fontSize: "13px",
-          fontWeight: "700",
-          marginBottom: "5px",
-        }}
-      >
-        Proprietor : {companyInfo.proprietor}
-      </div>
-
-      <div
-        style={{
-          fontSize: "11px",
-          lineHeight: "1.4",
-          whiteSpace: "pre-line",
-          color: "#374151",
-        }}
-      >
-        {companyInfo.address}
-      </div>
-
-      <div
-        style={{
-          marginTop: "5px",
-          fontSize: "12px",
-          fontWeight: "700",
-        }}
-      >
-        Cell : {companyInfo.phone}
-      </div>
-    </div>
-
-    {/* TAX DETAILS */}
-    <div
-      style={{
-        borderLeft: "1px solid #cbd5e1",
-        paddingLeft: "12px",
-        fontSize: "11px",
-        lineHeight: "1.7",
-      }}
-    >
-      <div>
-        <strong>PAN:</strong> {companyInfo.pan}
-      </div>
-
-      <div>
-        <strong>GSTIN:</strong> {companyInfo.gstin}
-      </div>
-
-      <div>
-        <strong>STATE CODE:</strong> {companyInfo.stateCode}
-      </div>
-    </div>
-  </div>
-</div>
 
         {/* Invoice Title Badge */}
         <div style={{ textAlign: "center", margin: "12px 0" }}>
           <span className="print-badge" style={{ padding: "6px 22px", background: "#4f46e5", color: "#fff", fontWeight: "bold", borderRadius: "6px", fontSize: "13px", letterSpacing: "1px", display: "inline-block" }}>
-            Bill Details & Tax Print View ({billType.replace('_', ' ').toUpperCase()})
+            Bill Details
           </span>
         </div>
 
@@ -389,85 +381,85 @@ if (savedCompany) {
           </div>
         </div>
 
-{/* ================= BANK DETAILS ================= */}
-<div
-  style={{
-    marginTop: "15px",
-    border: "1px solid #1e293b",
-  }}
->
-  <div
-    style={{
-      background: "#e5e7eb",
-      textAlign: "center",
-      padding: "6px",
-      fontWeight: "800",
-      fontSize: "13px",
-      borderBottom: "1px solid #1e293b",
-    }}
-  >
-    VETRIVELVAN TRANSPORT BANK DETAILS
-  </div>
+        {/* ================= BANK DETAILS ================= */}
+        <div
+          style={{
+            marginTop: "15px",
+            border: "1px solid #1e293b",
+          }}
+        >
+          <div
+            style={{
+              background: "#e5e7eb",
+              textAlign: "center",
+              padding: "6px",
+              fontWeight: "800",
+              fontSize: "13px",
+              borderBottom: "1px solid #1e293b",
+            }}
+          >
+            VETRIVELVAN TRANSPORT BANK DETAILS
+          </div>
 
-  <div
-    style={{
-      display: "grid",
-      gridTemplateColumns: "150px 1fr",
-      fontSize: "12px",
-    }}
-  >
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      BANK NAME
-    </div>
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      : {companyInfo.bankName}
-    </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "150px 1fr",
+              fontSize: "12px",
+            }}
+          >
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              BANK NAME
+            </div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              : {companyInfo.bankName}
+            </div>
 
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      ACCOUNT NO
-    </div>
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      : {companyInfo.accountNo}
-    </div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              ACCOUNT NO
+            </div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              : {companyInfo.accountNo}
+            </div>
 
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      IFSC CODE
-    </div>
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      : {companyInfo.ifsc}
-    </div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              IFSC CODE
+            </div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              : {companyInfo.ifsc}
+            </div>
 
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      BRANCH
-    </div>
-    <div style={{ padding: "5px 8px", fontWeight: "700" }}>
-      : {companyInfo.branch}
-    </div>
-  </div>
-</div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              BRANCH
+            </div>
+            <div style={{ padding: "5px 8px", fontWeight: "700" }}>
+              : {companyInfo.branch}
+            </div>
+          </div>
+        </div>
 
-{/* ================= FOOTER ================= */}
-<div
-  style={{
-    marginTop: "12px",
-    display: "flex",
-    justifyContent: "space-between",
-    fontSize: "11px",
-    color: "#475569",
-  }}
->
-  <span>
-    PAN: <strong>{companyInfo.pan}</strong>
-  </span>
+        {/* ================= FOOTER ================= */}
+        <div
+          style={{
+            marginTop: "12px",
+            display: "flex",
+            justifyContent: "space-between",
+            fontSize: "11px",
+            color: "#475569",
+          }}
+        >
+          <span>
+            PAN: <strong>{companyInfo.pan}</strong>
+          </span>
 
-  <span>
-    GSTIN: <strong>{companyInfo.gstin}</strong>
-  </span>
+          <span>
+            GSTIN: <strong>{companyInfo.gstin}</strong>
+          </span>
 
-  <span>
-    State Code: <strong>{companyInfo.stateCode}</strong>
-  </span>
-</div>
+          <span>
+            State Code: <strong>{companyInfo.stateCode}</strong>
+          </span>
+        </div>
       </div>
 
       {/* Strict Single Page A4 Print CSS rules */}

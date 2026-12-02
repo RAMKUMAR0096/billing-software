@@ -129,16 +129,21 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
+    if (!form.type) {
+      toast.error("Please select a type");
+      return;
+    }
+
+    if (!form.mobile.trim()) {
+      toast.error("Please enter mobile number");
+      return;
+    }
+
     const isExistingCustomer = !!form.selectedCompanyName;
 
     const customerName = isExistingCustomer
       ? form.selectedCompanyName
       : form.companyName.trim();
-
-    if (!customerName) {
-      toast.error("Please select an existing company or enter a new customer name");
-      return;
-    }
 
     const payload = {
       code: form.code,
@@ -217,6 +222,7 @@ const handleSubmit = async (e) => {
               name="type"
               value={form.type}
               onChange={handleChange}
+              required
             >
               <option value="">Select Type</option>
               <option value="Customer">Customer</option>
@@ -233,7 +239,6 @@ const handleSubmit = async (e) => {
     value={form.code}
     onChange={handleChange}
     placeholder="Enter customer code"
-    required
   />
 </div>
 
@@ -245,7 +250,6 @@ const handleSubmit = async (e) => {
   value={form.companyName ?? ""}
   onChange={handleChange}
   placeholder="Enter new customer name"
-  required={!form.selectedCompanyName}
 />
 </div>
 
@@ -309,6 +313,7 @@ const handleSubmit = async (e) => {
               name="mobile"
               value={form.mobile}
               onChange={handleChange}
+              required
             />
           </div>
 
@@ -323,7 +328,7 @@ const handleSubmit = async (e) => {
           </div>
 
           <div className="form-group">
-            <label>Email Id<span>*</span></label>
+            <label>Email Id</label>
             <input
               type="email"
               name="email"
@@ -333,7 +338,7 @@ const handleSubmit = async (e) => {
           </div>
 
           <div className="form-group">
-            <label>Country<span>*</span></label>
+            <label>Country</label>
             <select
               name="country"
               value={form.country}
@@ -347,7 +352,7 @@ const handleSubmit = async (e) => {
           </div>
 
           <div className="form-group">
-            <label>Province/State<span>*</span></label>
+            <label>Province/State</label>
             <select
               name="state"
               value={form.state}

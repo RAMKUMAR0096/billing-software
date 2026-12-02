@@ -4,5 +4,6 @@ module.exports = {
     customer: require('./customer'),
     item: require('./item'),
     billing: require('./billing'),
-    payment: require('./payment')
+    payment: require('./payment'),
+    dashboard: require('./dashboard')
 };
