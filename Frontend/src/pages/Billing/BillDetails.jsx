@@ -153,8 +153,6 @@ function BillDetails() {
             ).split("T")[0]
             : "",
     paymentStatus: data.bill.payment_status || "Pending",
-});
-
     deleted_by: data.bill.deleted_by || null,
     deleted_by_name: data.bill.deleted_by_name || "",
     deleted_by_role: data.bill.deleted_by_role || "",
@@ -206,9 +204,6 @@ function BillDetails() {
           });
 
           setPayments(data.payments || []);
-        } else {
-          console.error("Could not load bill details.");
-        }
       } catch (error) {
         console.error("Error fetching bill details:", error);
         alert(error.message || "Error fetching bill details");
@@ -223,266 +218,185 @@ function BillDetails() {
   return (
     <div className={`bill-details-page format-${printFormat}`}>
       <div id="printable-bill-details">
-      <div className="bill-details-header">
-        <h1>Bill Details & Tax Print View ({billType.replace('_', ' ').toUpperCase()})</h1>
-      </div>
-
-      {/* BILL CONTENT */}
-      <div className="bill-content-wrapper">
-
-        <div className="bill-content-inner">
-
-        <div className="bill-field">
-          <label>Bill Date</label>
-          <input type="date" name="billDate" value={bill.billDate} readOnly />
+        <div className="bill-details-header">
+          <h1>
+            Bill Details & Tax Print View ({billType.replace("_", " ").toUpperCase()})
+          </h1>
+          {isDeleted && (
+            <span className="deleted-status-badge">
+              Deleted by {bill.deleted_by_role || "User"} ({bill.deleted_by_name || "Unknown"})
+            </span>
+          )}
         </div>
 
-        <div className="bill-field">
-          <label>Payment Status</label>
-          <input type="text" name="paymentStatus" value={bill.paymentStatus} readOnly />
-        </div>
-      </div>
+        <div className="bill-content-wrapper">
+          <div className="bill-content-inner">
+            <div className="bill-info">
+              <div className="bill-field">
+                <label>Client Name</label>
+                <input type="text" name="clientName" value={bill.clientName} readOnly />
+              </div>
 
- {isDeleted && (
-    <span className="deleted-status-badge">
-        Deleted by {bill.deleted_by_role || "User"}
-        {" ("}
-        {bill.deleted_by_name || "Unknown"}
-        {")"}
-    </span>
-)}
-</div>
+              <div className="bill-field">
+                <label>Bill Number</label>
+                <input type="text" name="billNumber" value={bill.billNumber} readOnly />
+              </div>
 
-        <div className="items-table-wrapper">
-          <table className="items-table">
-            <thead>
-              <tr>
-                <th>Product Name</th>
-                <th>Qty</th>
-                <th>UOM</th>
-                <th>Weight (Kg)</th>
-                <th>Price</th>
-                {isTaxable && <th>GST %</th>}
-                {isTaxable && <th>Net Amount</th>}
-                {isTaxable && <th>Total GST</th>}
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.length === 0 ? (
-                <tr>
-                  <td colSpan={isTaxable ? "9" : "6"} style={{ textAlign: "center", padding: "15px" }}>No items found for this bill</td>
-                </tr>
-              ) : (
-                items.map((item) => (
-                  <tr key={item.id}>
-                    <td><input type="text" value={item.productName} readOnly /></td>
-                    <td><input type="number" value={item.qty} readOnly /></td>
-                    <td><input type="text" value={item.uom} readOnly /></td>
-                    <td><input type="number" value={item.weightKg} readOnly /></td>
-                    <td><input type="number" value={item.price} readOnly /></td>
-                    {isTaxable && <td><input type="number" value={item.gst} readOnly /></td>}
-                    {isTaxable && <td><input type="number" value={item.totalPrice} readOnly /></td>}
-                    {isTaxable && <td><input type="number" value={item.totalGst} readOnly /></td>}
-                    <td><input type="number" value={item.total} readOnly /></td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              <div className="bill-field">
+                <label>Bill Date</label>
+                <input type="date" name="billDate" value={bill.billDate} readOnly />
+              </div>
 
-      <div className="bill-bottom">
-        <div className="amount-section">
-          <div className="amount-field">
-            <label>{isTaxable ? "Total Net Amount" : "Sub Total"}</label>
-            <input type="number" value={totals.totalAmount} readOnly />
-          </div>
-
-            <div className="bill-field">
-              <label>Bill Number</label>
-              <input
-                type="text"
-                value={bill.billNumber}
-                readOnly
-              />
+              <div className="bill-field">
+                <label>Payment Status</label>
+                <input type="text" name="paymentStatus" value={bill.paymentStatus} readOnly />
+              </div>
             </div>
 
-          <div className="amount-field">
-            <label>Discount</label>
-            <input type="number" value={totals.discount} readOnly />
-          </div>
+            <div className="items-section">
+              <div className="items-header">
+                <h2>Product Details {isTaxable ? "& GST Breakdown" : ""}</h2>
+              </div>
 
-          <div className="amount-field">
-            <label>Local / Loading Charges</label>
-            <input type="number" value={totals.localLoadingCharges} readOnly />
-          </div>
-
-          <div className="amount-field">
-            <label>Grand Total</label>
-            <input type="number" value={totals.total} readOnly />
-          </div>
-        </div>
-
-          </div>
-
-          {/* PRODUCT DETAILS */}
-          <div className="items-section">
-
-            <div className="items-header">
-              <h2>
-                Product Details {isTaxable ? "& GST Breakdown" : ""}
-              </h2>
-            </div>
-
-            <div className="items-table-wrapper">
-              <table className="items-table">
-
-                <thead>
-                  <tr>
-                    <th>Product Name</th>
-                    <th>Qty</th>
-                    <th>UOM</th>
-                    <th>Price</th>
-                    <th>Total</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {items.length === 0 ? (
+              <div className="items-table-wrapper">
+                <table className="items-table">
+                  <thead>
                     <tr>
-                      <td
-                        colSpan="5"
-                        style={{
-                          textAlign: "center",
-                          padding: "15px",
-                        }}
-                      >
-                        No items found for this bill
-                      </td>
+                      <th>Product Name</th>
+                      <th>Qty</th>
+                      <th>UOM</th>
+                      <th>Weight (Kg)</th>
+                      <th>Price</th>
+                      {isTaxable && <th>GST %</th>}
+                      {isTaxable && <th>Net Amount</th>}
+                      {isTaxable && <th>Total GST</th>}
+                      <th>Total</th>
                     </tr>
-                  ) : (
-                    items.map((item) => (
-                      <tr key={item.id}>
-
-                        <td>
-                          <input
-                            type="text"
-                            value={item.productName}
-                            readOnly
-                          />
+                  </thead>
+                  <tbody>
+                    {items.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={isTaxable ? "9" : "6"}
+                          style={{ textAlign: "center", padding: "15px" }}
+                        >
+                          No items found for this bill
                         </td>
-
-                        <td>
-                          <input
-                            type="number"
-                            min="1"
-                            value={item.qty}
-                            readOnly={!isEditMode || isDeleted}
-                            onChange={(e) =>
-                              handleQuantityChange(
-                                item.id,
-                                e.target.value
-                              )
-                            }
-                          />
-                        </td>
-
-                        <td>
-                          <input
-                            type="text"
-                            value={item.uom}
-                            readOnly
-                          />
-                        </td>
-
-                        <td>
-                          <input
-                            type="number"
-                            value={item.price}
-                            readOnly
-                          />
-                        </td>
-
-                        <td>
-                          <input
-                            type="number"
-                            value={item.total}
-                            readOnly
-                          />
-                        </td>
-
                       </tr>
-                    ))
-                  )}
-                </tbody>
-
-              </table>
-            </div>
-          </div>
-
-          {/* TOTALS AND PAYMENT HISTORY */}
-          <div className="bill-bottom">
-
-            <div className="amount-section">
-              <div className="amount-field">
-                <label>Grand Total</label>
-                <input
-                  type="number"
-                  value={totals.total}
-                  readOnly
-                />
+                    ) : (
+                      items.map((item) => (
+                        <tr key={item.id}>
+                          <td>
+                            <input type="text" value={item.productName} readOnly />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              min="1"
+                              value={item.qty}
+                              readOnly={!isEditMode || isDeleted}
+                              onChange={(e) =>
+                                handleQuantityChange(item.id, e.target.value)
+                              }
+                            />
+                          </td>
+                          <td>
+                            <input type="text" value={item.uom} readOnly />
+                          </td>
+                          <td>
+                            <input type="number" value={item.weightKg} readOnly />
+                          </td>
+                          <td>
+                            <input type="number" value={item.price} readOnly />
+                          </td>
+                          {isTaxable && (
+                            <td>
+                              <input type="number" value={item.gst} readOnly />
+                            </td>
+                          )}
+                          {isTaxable && (
+                            <td>
+                              <input type="number" value={item.totalPrice} readOnly />
+                            </td>
+                          )}
+                          {isTaxable && (
+                            <td>
+                              <input type="number" value={item.totalGst} readOnly />
+                            </td>
+                          )}
+                          <td>
+                            <input type="number" value={item.total} readOnly />
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            <div className="payment-section">
+            <div className="bill-bottom">
+              <div className="amount-section">
+                <div className="amount-field">
+                  <label>{isTaxable ? "Total Net Amount" : "Sub Total"}</label>
+                  <input type="number" value={totals.totalAmount} readOnly />
+                </div>
 
-              <div className="amount-field">
-                <label>Amount Paid</label>
-                <input
-                  type="number"
-                  value={totals.amountPaid}
-                  readOnly
-                />
-              </div>
-
-              <div className="amount-field">
-                <label>Pending Amount</label>
-                <input
-                  type="number"
-                  value={totals.pendingAmount}
-                  readOnly
-                />
-              </div>
-
-            </div>
-
-            <div className="payment-history">
-              <h3>Payment History</h3>
-
-              {payments.length === 0 ? (
-                <p>No payments recorded yet.</p>
-              ) : (
-                payments.map((p, idx) => (
-                  <div className="history-row" key={idx}>
-                    <span>₹ {p.amount_paid}</span>
-                    <span>{p.payment_method}</span>
-                    <span>
-                      {p.payment_date
-                        ? p.payment_date.split("T")[0]
-                        : ""}
-                    </span>
+                {isTaxable && (
+                  <div className="amount-field">
+                    <label>Total GST (CGST + SGST)</label>
+                    <input type="number" value={totals.totalGst} readOnly />
                   </div>
-                ))
-              )}
+                )}
+
+                <div className="amount-field">
+                  <label>Discount</label>
+                  <input type="number" value={totals.discount} readOnly />
+                </div>
+
+                <div className="amount-field">
+                  <label>Local / Loading Charges</label>
+                  <input type="number" value={totals.localLoadingCharges} readOnly />
+                </div>
+
+                <div className="amount-field">
+                  <label>Grand Total</label>
+                  <input type="number" value={totals.total} readOnly />
+                </div>
+              </div>
+
+              <div className="payment-section">
+                <div className="amount-field">
+                  <label>Amount Paid</label>
+                  <input type="number" value={totals.amountPaid} readOnly />
+                </div>
+
+                <div className="amount-field">
+                  <label>Pending Amount</label>
+                  <input type="number" value={totals.pendingAmount} readOnly />
+                </div>
+              </div>
+
+              <div className="payment-history">
+                <h3>Payment History</h3>
+
+                {payments.length === 0 ? (
+                  <p>No payments recorded yet.</p>
+                ) : (
+                  payments.map((p, idx) => (
+                    <div className="history-row" key={idx}>
+                      <span>₹ {p.amount_paid}</span>
+                      <span>{p.payment_method}</span>
+                      <span>
+                        {p.payment_date ? p.payment_date.split("T")[0] : ""}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-
           </div>
-
         </div>
-
-      </div>
       </div>
 
       {/* ACTION BAR */}
@@ -497,7 +411,6 @@ function BillDetails() {
           margin: "20px auto 0 auto",
         }}
       >
-
         <button
           onClick={() => navigate(-1)}
           style={{
@@ -515,26 +428,61 @@ function BillDetails() {
         </button>
 
         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-          <span style={{ fontSize: "14px", fontWeight: "600", color: "#334155" }}>Print Format:</span>
-          <select 
+          {isEditMode && !isDeleted && (
+            <button
+              type="button"
+              onClick={handleSave}
+              style={{
+                padding: "10px 20px",
+                background: "#10b981",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                cursor: "pointer",
+                fontWeight: "bold",
+                fontSize: "14px",
+              }}
+            >
+              Save Changes
+            </button>
+          )}
+
+          <span style={{ fontSize: "14px", fontWeight: "600", color: "#334155" }}>
+            Print Format:
+          </span>
+          <select
             value={printFormat}
             onChange={(e) => setPrintFormat(e.target.value)}
-            style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "14px", outline: "none" }}
+            style={{
+              padding: "8px 12px",
+              borderRadius: "6px",
+              border: "1px solid #cbd5e1",
+              fontSize: "14px",
+              outline: "none",
+            }}
           >
             <option value="a4">A4 Detailed Invoice</option>
             <option value="thermal">Thermal Receipt</option>
           </select>
 
-          <button 
-            onClick={() => navigate(`/receipt/${id || 1}`)} 
-            style={{ padding: "10px 22px", background: "#007bff", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "14px", boxShadow: "0 4px 12px rgba(0, 123, 255, 0.3)" }}
+          <button
+            onClick={() => navigate(`/receipt/${id || 1}`)}
+            style={{
+              padding: "10px 22px",
+              background: "#007bff",
+              color: "#fff",
+              border: "none",
+              borderRadius: "6px",
+              cursor: "pointer",
+              fontWeight: "bold",
+              fontSize: "14px",
+              boxShadow: "0 4px 12px rgba(0, 123, 255, 0.3)",
+            }}
           >
-            Cancel
+            Print Invoice
           </button>
-
         </div>
-      )}
-
+      </div>
     </div>
   );
 }
