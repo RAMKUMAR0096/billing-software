@@ -2,6 +2,13 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Payment from "./Payment";
 import { api } from "../../api/client";
+import {
+  Eye,
+  Pencil,
+  Trash2,
+  Receipt,
+  CreditCard
+} from "lucide-react";
 import "./Billing.css";
 
 function Billing() {
@@ -26,13 +33,52 @@ function Billing() {
   const [selectedBillIds, setSelectedBillIds] = useState([]);
 
 
+  const handleDeleteBill = async (bill) => {
+    const confirmDelete = window.confirm(
+        `Are you sure you want to delete bill ${bill.billNumber}?`
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+        const response = await api(`/api/bills/${bill.id}`, {
+            method: "DELETE",
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Failed to delete bill");
+        }
+
+        // Keep the bill visible and update its deleted status
+        setBills((prevBills) =>
+            prevBills.map((b) =>
+                b.id === bill.id
+                    ? { ...b, status: 2 }
+                    : b
+            )
+        );
+
+        setSelectedBillIds((prevIds) =>
+            prevIds.filter((id) => id !== bill.id)
+        );
+
+        alert("Bill deleted successfully!");
+
+    } catch (error) {
+        console.error("Delete bill error:", error);
+        alert(error.message || "Failed to delete bill");
+    }
+};
+
   // Fetch bills from backend MySQL database on load
   useEffect(() => {
     
     api("/api/bills")
       .then((res) => res.json())
       .then((data) => {
-        // console.log("Bill API response:", data.bills);
+        
         if (data.success) {
           const formattedBills = data.bills.map((b) => {
   const rawDate = b.bill_date || b.billDate || b.created_at || "";
@@ -48,6 +94,7 @@ function Billing() {
     }
   }
 
+  
   return {
     id: b.bill_id,
     billDate: formattedDate,
@@ -62,6 +109,7 @@ function Billing() {
     billType: b.bill_type
       ? b.bill_type.trim().toLowerCase()
       : "with_gst",
+      status: b.status,
   };
 });
 
@@ -377,8 +425,10 @@ const filteredBills = bills.filter((bill) => {
               </tr>
             ) : (
               currentBills.map((bill) => (
-                <tr key={bill.id}>
-                  
+                <tr
+      key={bill.id}
+      className={Number(bill.status) === 2 ? "deleted-bill" : ""}
+    >      
   <td>
     <input
       type="checkbox"
@@ -399,28 +449,61 @@ const filteredBills = bills.filter((bill) => {
                   <td>₹ {bill.amountPaid.toLocaleString()}</td>
                   <td>₹ {bill.pending.toLocaleString()}</td>
 
-                  <td>
-                    <div className="action-buttons">
-                      <button
-                        className="action-button"
-                        onClick={() => navigate(`/billing/details/${bill.id}`)}
-                      >
-                        View
-                      </button>
-                      <button 
-                      onClick={() => navigate(`/receipt/${bill.id}`)}  
-                      className="action-button">
-                      Receipt
-                      </button>
+               <td>
+  <div className="action-buttons">
 
-                      <button
-                        className="action-button"
-                        onClick={() => handlePayment(bill)}
-                      >
-                        Payment
-                      </button>
-                    </div>
-                  </td>
+    <button
+      className="action-icon view"
+      title="View"
+      onClick={() => navigate(`/billing/details/${bill.id}`)}
+    >
+      <Eye size={16} />
+    </button>
+
+    {Number(bill.status) !== 2 && (
+      <>
+        <button
+          className="action-icon edit"
+          title="Edit"
+          onClick={() =>
+            navigate(`/billing/details/${bill.id}?mode=edit`)
+          }
+        >
+          <Pencil size={16} />
+        </button>
+
+        <button
+          className="action-icon delete"
+          title="Delete"
+          onClick={() => handleDeleteBill(bill)}
+        >
+          <Trash2 size={16} />
+        </button>
+
+        <button
+          className="action-icon receipt"
+          title="Receipt"
+          onClick={() => navigate(`/receipt/${bill.id}`)}
+        >
+          <Receipt size={16} />
+        </button>
+
+        <button
+          className="action-icon payment"
+          title="Payment"
+          onClick={() => handlePayment(bill)}
+        >
+          <CreditCard size={16} />
+        </button>
+      </>
+    )}
+
+    {Number(bill.status) === 2 && (
+      <span className="deleted-label">DELETED</span>
+    )}
+
+  </div>
+</td>
                 </tr>
               ))
             )}

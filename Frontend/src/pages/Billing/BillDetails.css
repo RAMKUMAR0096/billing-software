@@ -13,6 +13,131 @@
   font-size: 22px;
   color: #333;
 }
+/* Deleted bill content wrapper */
+.bill-content-wrapper {
+  position: relative;
+}
+
+/* Blur the entire bill content */
+.bill-content-wrapper .bill-content-inner {
+  transition: filter 0.2s ease;
+}
+
+.bill-content-wrapper:has(.deleted-bill-overlay) .bill-content-inner {
+  filter: blur(4px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Deleted bill overlay */
+.deleted-bill-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+.deleted-bill-label {
+  text-align: center;
+  background: #ffffff;
+  border: 2px solid #dc2626;
+  border-radius: 12px;
+  padding: 25px 40px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.deleted-bill-label span {
+  display: inline-block;
+  color: #dc2626;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Main bill wrapper */
+.bill-content-wrapper {
+  position: relative;
+}
+
+/* Blur bill details when deleted */
+.bill-content-wrapper:has(.deleted-bill-overlay) .bill-content-inner {
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Deleted overlay */
+.deleted-bill-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Deleted message */
+.deleted-bill-label {
+  background: rgba(220, 38, 38, 0.95);
+  color: white;
+  padding: 20px 35px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.deleted-bill-label span {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.bill-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+
+.deleted-status-badge {
+  background: #dc2626;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Blur only bill details */
+.bill-content-wrapper:has(.deleted-bill-overlay) .bill-content-inner {
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.deleted-bill-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.deleted-bill-label p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.deleted-bill-label p {
+  color: #475569;
+  font-size: 14px;
+  margin: 8px 0 0;
+}
 
 .bill-info {
   display: grid;
