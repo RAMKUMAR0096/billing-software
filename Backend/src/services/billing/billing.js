@@ -30,7 +30,8 @@ async function listBills(query = {}) {
                 bill_number: bill.bill_number,
                 customer_name: bill.customer?.customer_name || 'Walk-in',
                 total_amount: bill.grand_total,
-                extra_charges: bill.extra_charges,
+                local_loading_charges: bill.local_loading_charges,
+                discount: bill.discount,
                 bill_type: bill.bill_type,
                 amount_paid: amountPaid,
                 pending: grandTotal - amountPaid
@@ -76,9 +77,11 @@ async function getBillById(id) {
         sub_total: plain.sub_total,
         cgst_total: plain.cgst_total,
         sgst_total: plain.sgst_total,
-        extra_charges: Number(plain.extra_charges || 0),
+        local_loading_charges: Number(plain.local_loading_charges || 0),
+        discount: Number(plain.discount || 0),
         grand_total: plain.grand_total,
         bill_type: plain.bill_type,
+        payment_status: plain.payment_status || 'Pending',
         clientName: plain.customer?.customer_name
     },
     items: mapBillItems(plain.details || []),
@@ -99,7 +102,9 @@ async function createBill(body) {
         customer_id,
         items,
         bill_type,
-        extra_charges = 0,
+        local_loading_charges = 0,
+        discount = 0,
+        discount_percent,
     } = body;
 
     const selectedBillType = bill_type || 'with_gst';
@@ -109,11 +114,11 @@ async function createBill(body) {
         throw new Error('At least one bill item is required');
     }
 
-    // Validate extra charges
-    const extraCharges = Number(extra_charges);
+    // Validate local / loading charges
+    const localLoadingCharges = Number(local_loading_charges);
 
-    if (!Number.isFinite(extraCharges) || extraCharges < 0) {
-        throw new Error('Extra charges must be a valid non-negative amount');
+    if (!Number.isFinite(localLoadingCharges) || localLoadingCharges < 0) {
+        throw new Error('Local / loading charges must be a valid non-negative amount');
     }
 
     // Calculate item totals and GST
@@ -125,9 +130,33 @@ async function createBill(body) {
         processedItems,
     } = await processBillItems(items, selectedBillType);
 
-    // Add extra charges to the calculated total
-    const grand_total =
-        Number(itemsGrandTotal) + extraCharges;
+    // Calculate discount amount (percentage preferred, fallback to fixed amount)
+    let discountAmount = 0;
+
+    if (discount_percent !== undefined && discount_percent !== null && discount_percent !== '') {
+        const discountPct = Number(discount_percent);
+
+        if (!Number.isFinite(discountPct) || discountPct < 0 || discountPct > 100) {
+            throw new Error('Discount percentage must be between 0 and 100');
+        }
+
+        discountAmount = Number(((Number(itemsGrandTotal) * discountPct) / 100).toFixed(2));
+    } else {
+        discountAmount = Number(discount);
+
+        if (!Number.isFinite(discountAmount) || discountAmount < 0) {
+            throw new Error('Discount must be a valid non-negative amount');
+        }
+
+        if (discountAmount > Number(itemsGrandTotal) + localLoadingCharges) {
+            throw new Error('Discount cannot exceed the total bill amount');
+        }
+    }
+
+    // Subtract discount from items total, then add local / loading charges
+    const grand_total = Number(
+        Math.max(0, Number(itemsGrandTotal) - discountAmount + localLoadingCharges).toFixed(2)
+    );
 
     const transaction = await sequelize.transaction();
 
@@ -139,7 +168,8 @@ async function createBill(body) {
         sub_total,
         cgst_total,
         sgst_total,
-        extra_charges: extraCharges,
+        local_loading_charges: localLoadingCharges,
+        discount: discountAmount,
         grand_total,
         bill_type: selectedBillType,
         status: STATUS.ACTIVE,
@@ -167,7 +197,8 @@ await transaction.commit();
 return {
     bill_id: bill.bill_id,
     bill_number: billNumber,
-    extra_charges: extraCharges,
+    local_loading_charges: localLoadingCharges,
+    discount: discountAmount,
     grand_total,
 };
     } catch (error) {

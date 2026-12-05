@@ -9,7 +9,7 @@ const {
 } = require("../../models");
 
 async function getBillingReport(filters = {}) {
-  const { fromDate, toDate, customer_id } = filters;
+  const { fromDate, toDate, customer_id, payment_status } = filters;
 
   const where = {};
 
@@ -35,6 +35,24 @@ async function getBillingReport(filters = {}) {
     }
 
     where.customer_id = id;
+  }
+
+  // Payment status dropdown filter
+  if (payment_status) {
+    const normalizedStatus = String(payment_status).trim().toLowerCase();
+
+    if (normalizedStatus === "paid") {
+      where.payment_status = "Paid";
+    } else if (normalizedStatus === "pending") {
+      where.payment_status = {
+        [Op.or]: [
+          { [Op.in]: ["Pending", "Partial"] },
+          { [Op.is]: null }
+        ]
+      };
+    } else if (normalizedStatus !== "all") {
+      throw new Error("Invalid payment status selected");
+    }
   }
 
   return Billing.findAll({

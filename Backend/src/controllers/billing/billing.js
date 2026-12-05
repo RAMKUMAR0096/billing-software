@@ -21,7 +21,8 @@ const create = asyncHandler(async (req, res) => {
         success: true,
         bill_id: result.bill_id,
         bill_number: result.bill_number,
-        extra_charges: result.extra_charges,
+        local_loading_charges: result.local_loading_charges,
+        discount: result.discount,
         grand_total: result.grand_total
     });
 });
