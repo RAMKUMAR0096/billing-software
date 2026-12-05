@@ -18,15 +18,6 @@ function Products() {
       const response = await api("/api/items");
       const data = await response.json();
 
-      console.table(
-  (data.items || []).map((product) => ({
-    id: product.item_id,
-    code: product.item_code,
-    name: product.item_name,
-    status: product.status,
-  }))
-);
-
       if (!response.ok || !data.success) {
         console.error("Product API error:", data.error);
         toast.error(data.error || "Failed to load products");

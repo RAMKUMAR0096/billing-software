@@ -50,6 +50,14 @@ bill_number: {
     allowNull: true,
     unique: true,
 },
+deleted_by: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+},
+deleted_at: {
+    type: DataTypes.DATE,
+    allowNull: true
+},
     ...statusField()
 }, {
     tableName: 'billing'

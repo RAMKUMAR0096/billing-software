@@ -35,5 +35,28 @@ const getNextNumber = asyncHandler(async (req, res) => {
   });
 });
 
+const updatebillController = asyncHandler(async (req, res) => {
+    const updatedBill = await billingService.updateabill(req.body);
 
-module.exports = { list, getById, create , getNextNumber };
+    res.status(200).json({
+        success: true,
+        message: "Bill updated successfully",
+        updatedBill
+    });
+});
+
+const deleteBillController = asyncHandler(async (req, res) => {
+    const result = await billingService.deleteBill(
+        req.params.id,
+        req.user
+    );
+
+    res.json({
+        success: true,
+        message: "Bill deleted successfully",
+        result
+    });
+});
+
+
+module.exports = { list, getById, create , getNextNumber, updatebillController,deleteBillController };

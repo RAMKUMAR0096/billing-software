@@ -11,6 +11,70 @@
   margin-bottom: 20px;
 }
 
+.deleted-label {
+  background: #dc2626;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+tr.deleted-bill td:not(:first-child) {
+  filter: blur(2px);
+}
+
+tr.deleted-bill td:last-child {
+  filter: none;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.action-icon {
+  width: 29px;
+  height: 29px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+  transition: 0.2s ease;
+  padding: 0;
+}
+
+.action-icon.view {
+  color: #2563eb;
+}
+
+.action-icon.edit {
+  color: #0891b2;
+}
+
+.action-icon.delete {
+  color: #dc2626;
+}
+
+.action-icon.receipt {
+  color: #7c3aed;
+}
+
+.action-icon.payment {
+  color: #16a34a;
+}
+
+.action-icon:hover {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+}
+
 .billing-top h1 {
   margin: 0;
   font-size: 24px;
