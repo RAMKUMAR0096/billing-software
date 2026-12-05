@@ -1,8 +1,4 @@
 
-/* ==============================
-   REPORTS PAGE
-============================== */
-
 .reports-page {
   width: 100%;
   min-height: 100vh;
@@ -74,9 +70,9 @@
 
 .report-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  grid-template-columns: repeat(2, minmax(180px, 350px));
   gap: 18px;
-  margin-top: 22px;
+  margin-top: 20px;
 }
 
 .report-filters > div {
@@ -224,6 +220,33 @@
 .report-table tbody tr:last-child td {
   border-bottom: none;
 }
+
+.report-table tfoot .report-total-row td {
+  background: #f8fafc;
+  border-top: 2px solid #cbd5e1;
+  border-bottom: none;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.report-total-label {
+  text-align: right;
+}
+
+.report-row-print-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 5px;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-row-print-btn:hover {
+  background: #059669;
+}
 /* ==============================
    SINGLE CUSTOMER / CATEGORY FILTER
 ============================== */
@@ -280,6 +303,36 @@
   color: #475569;
 }
 
+.report-top-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.report-top-filters .report-type-field {
+  flex: 1 1 260px;
+  max-width: 350px;
+}
+
+.report-status-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 220px;
+  max-width: 350px;
+}
+
+.report-status-field select {
+  max-width: 100%;
+}
+
+.report-status-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
 .report-type-field {
   max-width: 350px;
 }
@@ -333,14 +386,6 @@
   color: #64748b;
 }
 
-@media (max-width: 768px) {
-  .report-single-filter,
-  .report-single-filter select,
-  .report-type-field {
-    max-width: 100%;
-  }
-}
-
 /* ==============================
    RESPONSIVE DESIGN
 ============================== */
@@ -357,6 +402,20 @@
   .reports-card,
   .report-results {
     padding: 16px;
+  }
+
+  .report-top-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .report-single-filter,
+  .report-single-filter select,
+  .report-type-field,
+  .report-top-filters .report-type-field,
+  .report-status-field {
+    max-width: 100%;
   }
 
   .report-filters {
@@ -397,10 +456,6 @@
 }
 
 /* ==============================
-   PRINT STYLES
-============================== */
-
-/* ==============================
    PRINT REPORT
 ============================== */
 
@@ -415,6 +470,7 @@
   #root {
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
@@ -446,8 +502,11 @@
 
   .reports-card,
   .report-actions,
-  .report-error {
+  .report-error,
+  .no-print,
+  .no-print * {
     display: none !important;
+    visibility: hidden !important;
   }
 
   .report-results h3 {
@@ -477,6 +536,10 @@
     display: table-header-group;
   }
 
+  .report-table tfoot {
+    display: table-row-group;
+  }
+
   .report-table th,
   .report-table td {
     padding: 8px;
@@ -484,6 +547,12 @@
     color: #000000 !important;
     font-size: 10px;
     white-space: normal;
+  }
+
+  .report-table tfoot .report-total-row td {
+    background: #f1f5f9 !important;
+    border-top: 2px solid #000000 !important;
+    color: #000000 !important;
   }
 
   .report-table tr {

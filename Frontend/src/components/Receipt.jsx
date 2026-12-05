@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import vete from "../assets/Vete.png";
 import "./Receipt.css";
@@ -7,10 +7,16 @@ import "./Receipt.css";
 function Receipt() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const isExpense = searchParams.get("type") === "expense";
+  const isReport = searchParams.get("type") === "report";
   const printTriggeredRef = useRef(false);
 
   const [billType, setBillType] = useState("with_gst");
   const [items, setItems] = useState([]);
+  const [expenseData, setExpenseData] = useState(null);
+  const reportState = isReport ? location.state || null : null;
   const [bill, setBill] = useState({
     clientName: "",
     billNumber: "",
@@ -20,6 +26,8 @@ function Receipt() {
   const [totals, setTotals] = useState({
     totalAmount: 0,
     totalGst: 0,
+    discount: 0,
+    localLoadingCharges: 0,
     total: 0,
     amountPaid: 0,
     pendingAmount: 0,
@@ -71,6 +79,33 @@ function Receipt() {
       }
     }
 
+    const fetchExpenseDetails = async () => {
+      try {
+        let matchedExpense = location.state?.expense || null;
+
+        if (!matchedExpense) {
+          const response = await api("/api/expenses");
+          const data = await response.json();
+          const list = Array.isArray(data.data) ? data.data : [];
+          matchedExpense = list.find(
+            (exp) => String(exp.expense_id) === String(id)
+          ) || null;
+        }
+
+        if (matchedExpense) {
+          setExpenseData(matchedExpense);
+          if (!printTriggeredRef.current) {
+            printTriggeredRef.current = true;
+            setTimeout(() => {
+              window.print();
+            }, 600);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching expense details:", error);
+      }
+    };
+
     const fetchBillDetails = async () => {
       try {
         const billId = id || 1;
@@ -83,7 +118,7 @@ function Receipt() {
 
           setBill({
             clientName: data.bill.clientName || data.bill.customer_name || data.bill.client_name || "N/A",
-            billNumber: `VVT-${String(data.bill.bill_id || billId).padStart(5, "0")}`,
+            billNumber: data.bill.bill_number || `VVT-${String(data.bill.bill_id || billId).padStart(5, "0")}`,
             billDate: data.bill.bill_date ? data.bill.bill_date.split('T')[0] : "N/A",
           });
 
@@ -99,6 +134,7 @@ function Receipt() {
               productName: item.productName || item.item_name || "Item",
               qty: item.quantity || 0,
               uom: item.uom || "Nos",
+              weightKg: Number(item.weight_kg || 0),
               price: item.unit_price || 0,
               gst: gstRate.toFixed(0),
               totalPrice: net,
@@ -112,10 +148,14 @@ function Receipt() {
           const subTotal = Number(data.bill.sub_total || 0);
           const cgstTotal = Number(data.bill.cgst_total || 0);
           const sgstTotal = Number(data.bill.sgst_total || 0);
+          const discount = Number(data.bill.discount || 0);
+          const localLoadingCharges = Number(data.bill.local_loading_charges || 0);
 
           setTotals({
             totalAmount: subTotal,
             totalGst: cgstTotal + sgstTotal,
+            discount,
+            localLoadingCharges,
             total: grandTotal,
             amountPaid: totalPaid,
             pendingAmount: grandTotal - totalPaid,
@@ -134,8 +174,19 @@ function Receipt() {
       }
     };
 
-    fetchBillDetails();
-  }, [id]);
+    if (isReport) {
+      if (reportState?.reportData?.length && !printTriggeredRef.current) {
+        printTriggeredRef.current = true;
+        setTimeout(() => {
+          window.print();
+        }, 600);
+      }
+    } else if (isExpense) {
+      fetchExpenseDetails();
+    } else {
+      fetchBillDetails();
+    }
+  }, [id, isExpense, isReport, location.state, reportState]);
 
   const isTaxable = billType === "with_gst";
 
@@ -158,8 +209,8 @@ function Receipt() {
         </button>
       </div>
 
-      {/* A4 Strict Container */}
-      <div id="printable-receipt" className="receipt-card" style={{ background: "#fff", width: "210mm", height: "297mm", padding: "15mm 20mm", margin: "auto", boxSizing: "border-box", borderRadius: "8px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", overflow: "hidden" }}>
+      {/* A4 Auto-Paginated Container */}
+      <div id="printable-receipt" className="receipt-card" style={{ background: "#fff", width: "210mm", minHeight: "297mm", height: "auto", padding: "15mm 20mm", margin: "auto", boxSizing: "border-box", borderRadius: "8px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)", overflow: "visible" }}>
 
         {/* ================= COMPANY HEADER ================= */}
         <div
@@ -266,10 +317,205 @@ function Receipt() {
         {/* Invoice Title Badge */}
         <div style={{ textAlign: "center", margin: "12px 0" }}>
           <span className="print-badge" style={{ padding: "6px 22px", background: "#4f46e5", color: "#fff", fontWeight: "bold", borderRadius: "6px", fontSize: "13px", letterSpacing: "1px", display: "inline-block" }}>
-            Bill Details
+            {isReport
+              ? reportState?.reportType === "expenses"
+                ? "General Expenses Report"
+                : "Billing Report"
+              : isExpense
+                ? "Expense Voucher"
+                : "Bill Details"}
           </span>
         </div>
 
+        {isReport ? (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1fr", gap: "10px", background: "#f8fafc", padding: "10px 12px", borderRadius: "6px", border: "1px solid #e2e8f0", marginBottom: "15px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>Report Type</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "12px", fontWeight: "600", color: "#0f172a" }}>
+                  {reportState?.reportType === "expenses" ? "General Expenses Report" : "Billing Report"}
+                </div>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>From Date</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "12px", fontWeight: "600", color: "#0f172a" }}>
+                  {reportState?.fromDate || "All"}
+                </div>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>To Date</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "12px", fontWeight: "600", color: "#0f172a" }}>
+                  {reportState?.toDate || "All"}
+                </div>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>Records Found</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "12px", fontWeight: "600", color: "#0f172a" }}>
+                  {reportState?.reportData?.length || 0}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: "15px", border: "1px solid #e2e8f0", borderRadius: "6px", overflow: "hidden" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
+                <thead>
+                  {reportState?.reportType === "expenses" ? (
+                    <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", textAlign: "left", color: "#475569" }}>
+                      <th style={{ padding: "7px 8px" }}>Voucher No</th>
+                      <th style={{ padding: "7px 8px" }}>Date</th>
+                      <th style={{ padding: "7px 8px" }}>Expense Name</th>
+                      <th style={{ padding: "7px 8px" }}>Category</th>
+                      <th style={{ padding: "7px 8px" }}>Type</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>Amount</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>TDS</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>Net Amount</th>
+                    </tr>
+                  ) : (
+                    <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", textAlign: "left", color: "#475569" }}>
+                      <th style={{ padding: "7px 8px" }}>Bill No</th>
+                      <th style={{ padding: "7px 8px" }}>Date</th>
+                      <th style={{ padding: "7px 8px" }}>Customer</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>Subtotal</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>Local / Loading</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>Discount</th>
+                      <th style={{ padding: "7px 8px", textAlign: "right" }}>Grand Total</th>
+                      <th style={{ padding: "7px 8px" }}>Status</th>
+                    </tr>
+                  )}
+                </thead>
+                <tbody>
+                  {!reportState?.reportData?.length ? (
+                    <tr>
+                      <td colSpan="8" style={{ textAlign: "center", padding: "12px", color: "#64748b" }}>
+                        No report data found. Please go back and search the report first.
+                      </td>
+                    </tr>
+                  ) : (
+                    reportState.reportData.map((item, idx) =>
+                      reportState.reportType === "expenses" ? (
+                        <tr key={item.expense_id || idx} style={{ borderBottom: "1px solid #f1f5f9", color: "#334155" }}>
+                          <td style={{ padding: "6px 8px" }}>{item.voucher_no || "-"}</td>
+                          <td style={{ padding: "6px 8px" }}>{item.expense_date ? String(item.expense_date).slice(0, 10) : "-"}</td>
+                          <td style={{ padding: "6px 8px" }}>{item.expense_name || "-"}</td>
+                          <td style={{ padding: "6px 8px" }}>{item.category?.category_name || "-"}</td>
+                          <td style={{ padding: "6px 8px" }}>{item.expense_type || "-"}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right" }}>₹{Number(item.amount || 0).toFixed(2)}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right" }}>₹{Number(item.tds_amount || 0).toFixed(2)}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right", fontWeight: "bold" }}>₹{Number(item.net_amount || 0).toFixed(2)}</td>
+                        </tr>
+                      ) : (
+                        <tr key={item.bill_id || item.id || idx} style={{ borderBottom: "1px solid #f1f5f9", color: "#334155" }}>
+                          <td style={{ padding: "6px 8px" }}>{item.bill_number || "-"}</td>
+                          <td style={{ padding: "6px 8px" }}>{(item.bill_date || item.created_at) ? String(item.bill_date || item.created_at).slice(0, 10) : "-"}</td>
+                          <td style={{ padding: "6px 8px" }}>{item.customer?.customer_name || item.customer?.name || item.customer_name || "-"}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right" }}>₹{Number(item.sub_total ?? item.subtotal ?? 0).toFixed(2)}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right" }}>₹{Number(item.local_loading_charges || 0).toFixed(2)}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right" }}>₹{Number(item.discount || 0).toFixed(2)}</td>
+                          <td style={{ padding: "6px 8px", textAlign: "right", fontWeight: "bold" }}>₹{Number(item.grand_total || 0).toFixed(2)}</td>
+                          <td style={{ padding: "6px 8px" }}>{item.payment_status || "Pending"}</td>
+                        </tr>
+                      )
+                    )
+                  )}
+                </tbody>
+                {reportState?.reportData?.length > 0 && (
+                  <tfoot>
+                    {reportState.reportType === "expenses" ? (
+                      <tr style={{ background: "#f8fafc", borderTop: "2px solid #cbd5e1", fontWeight: "bold", color: "#1e293b" }}>
+                        <td colSpan="7" style={{ padding: "7px 8px", textAlign: "right" }}>Overall Net Amount</td>
+                        <td style={{ padding: "7px 8px", textAlign: "right" }}>₹{Number(reportState.overallGrandTotal || 0).toFixed(2)}</td>
+                      </tr>
+                    ) : (
+                      <tr style={{ background: "#f8fafc", borderTop: "2px solid #cbd5e1", fontWeight: "bold", color: "#1e293b" }}>
+                        <td colSpan="6" style={{ padding: "7px 8px", textAlign: "right" }}>Overall Grand Total</td>
+                        <td style={{ padding: "7px 8px", textAlign: "right" }}>₹{Number(reportState.overallGrandTotal || 0).toFixed(2)}</td>
+                        <td style={{ padding: "7px 8px" }}></td>
+                      </tr>
+                    )}
+                  </tfoot>
+                )}
+              </table>
+            </div>
+          </>
+        ) : isExpense ? (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "12px", background: "#f8fafc", padding: "10px 12px", borderRadius: "6px", border: "1px solid #e2e8f0", marginBottom: "15px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>Expense Name</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "13px", fontWeight: "600", color: "#0f172a" }}>
+                  {expenseData?.expense_name || "N/A"}
+                </div>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>Voucher Number</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "13px", fontWeight: "600", color: "#0f172a" }}>
+                  {expenseData?.voucher_no || id}
+                </div>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#64748b", fontWeight: "700", textTransform: "uppercase", marginBottom: "2px" }}>Expense Date</label>
+                <div style={{ padding: "6px 10px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "13px", fontWeight: "600", color: "#0f172a" }}>
+                  {expenseData?.expense_date ? String(expenseData.expense_date).slice(0, 10) : "N/A"}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: "15px", border: "1px solid #e2e8f0", borderRadius: "6px", overflow: "hidden" }}>
+              <h4 style={{ margin: 0, padding: "8px 12px", background: "#f1f5f9", fontSize: "13px", color: "#1e293b", borderBottom: "1px solid #e2e8f0" }}>Expense Details</h4>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                <thead>
+                  <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", textAlign: "left", color: "#475569" }}>
+                    <th style={{ padding: "8px 10px" }}>Category</th>
+                    <th style={{ padding: "8px 10px" }}>Type</th>
+                    <th style={{ padding: "8px 10px" }}>Payment Mode</th>
+                    <th style={{ padding: "8px 10px", textAlign: "right" }}>Amount</th>
+                    <th style={{ padding: "8px 10px", textAlign: "right" }}>TDS</th>
+                    <th style={{ padding: "8px 10px", textAlign: "right" }}>Net Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {!expenseData ? (
+                    <tr>
+                      <td colSpan="6" style={{ textAlign: "center", padding: "12px", color: "#64748b" }}>
+                        Expense details not found
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr style={{ borderBottom: "1px solid #f1f5f9", color: "#334155" }}>
+                      <td style={{ padding: "8px 10px" }}>{expenseData.category?.category_name || "-"}</td>
+                      <td style={{ padding: "8px 10px" }}>{expenseData.expense_type || "-"}</td>
+                      <td style={{ padding: "8px 10px" }}>{expenseData.payment_mode || "-"}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right" }}>₹{Number(expenseData.amount || 0).toFixed(2)}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right" }}>₹{Number(expenseData.tds_amount || 0).toFixed(2)}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", fontWeight: "bold" }}>₹{Number(expenseData.net_amount || 0).toFixed(2)}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", background: "#f8fafc", padding: "15px", borderRadius: "6px", border: "1px solid #e2e8f0" }}>
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px", fontSize: "12px", color: "#475569" }}>
+                  <span>Amount:</span>
+                  <span>₹{Number(expenseData?.amount || 0).toFixed(2)}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px", fontSize: "12px", color: "#475569" }}>
+                  <span>TDS Amount:</span>
+                  <span>₹{Number(expenseData?.tds_amount || 0).toFixed(2)}</span>
+                </div>
+                <div style={{ padding: "10px 14px", background: "#e0e7ff", border: "1px solid #c7d2fe", borderRadius: "6px", fontSize: "16px", fontWeight: "800", color: "#312e81" }}>
+                  Net Amount: ₹{Number(expenseData?.net_amount || 0).toFixed(2)}
+                </div>
+              </div>
+              <div style={{ background: "#fff", border: "1px solid #cbd5e1", borderRadius: "6px", padding: "12px", fontSize: "12px", color: "#334155" }}>
+                <div style={{ marginBottom: "6px" }}><strong>Status:</strong> {expenseData?.status || "-"}</div>
+                <div><strong>Remarks:</strong> {expenseData?.remarks || "-"}</div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
         {/* Customer & Bill Metadata */}
         <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "12px", background: "#f8fafc", padding: "10px 12px", borderRadius: "6px", border: "1px solid #e2e8f0", marginBottom: "15px" }}>
           <div>
@@ -301,6 +547,7 @@ function Receipt() {
                 <th style={{ padding: "8px 10px" }}>Product Name</th>
                 <th style={{ padding: "8px 10px" }}>Qty</th>
                 <th style={{ padding: "8px 10px" }}>UOM</th>
+                <th style={{ padding: "8px 10px" }}>Weight (Kg)</th>
                 <th style={{ padding: "8px 10px" }}>Price</th>
                 {isTaxable && <th style={{ padding: "8px 10px" }}>GST %</th>}
                 {isTaxable && <th style={{ padding: "8px 10px" }}>Net Amount</th>}
@@ -311,7 +558,7 @@ function Receipt() {
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={isTaxable ? "8" : "5"} style={{ textAlign: "center", padding: "12px", color: "#64748b" }}>
+                  <td colSpan={isTaxable ? "9" : "6"} style={{ textAlign: "center", padding: "12px", color: "#64748b" }}>
                     No items found for this bill
                   </td>
                 </tr>
@@ -321,6 +568,7 @@ function Receipt() {
                     <td style={{ padding: "8px 10px" }}>{item.productName}</td>
                     <td style={{ padding: "8px 10px" }}>{item.qty}</td>
                     <td style={{ padding: "8px 10px" }}>{item.uom}</td>
+                    <td style={{ padding: "8px 10px" }}>{item.weightKg}</td>
                     <td style={{ padding: "8px 10px" }}>₹{Number(item.price).toFixed(2)}</td>
                     {isTaxable && <td style={{ padding: "8px 10px" }}>{item.gst}%</td>}
                     {isTaxable && <td style={{ padding: "8px 10px" }}>₹{Number(item.totalPrice).toFixed(2)}</td>}
@@ -336,18 +584,24 @@ function Receipt() {
         {/* Grand Total & Payment Summary */}
         <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: "15px", background: "#f8fafc", padding: "15px", borderRadius: "6px", border: "1px solid #e2e8f0" }}>
           <div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px", fontSize: "12px", color: "#475569" }}>
+              <span>{isTaxable ? "Total Net Amount:" : "Sub Total:"}</span>
+              <span>₹{totals.totalAmount.toFixed(2)}</span>
+            </div>
             {isTaxable && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px", fontSize: "12px", color: "#475569" }}>
-                <span>Total Net Amount:</span>
-                <span>₹{totals.totalAmount.toFixed(2)}</span>
-              </div>
-            )}
-            {isTaxable && (
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px", fontSize: "12px", color: "#475569" }}>
                 <span>Total GST (CGST + SGST):</span>
                 <span>₹{totals.totalGst.toFixed(2)}</span>
               </div>
             )}
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px", fontSize: "12px", color: "#475569" }}>
+              <span>Discount:</span>
+              <span>₹{Number(totals.discount || 0).toFixed(2)}</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px", fontSize: "12px", color: "#475569" }}>
+              <span>Local / Loading Charges:</span>
+              <span>₹{Number(totals.localLoadingCharges || 0).toFixed(2)}</span>
+            </div>
 
             <div style={{ padding: "10px 14px", background: "#e0e7ff", border: "1px solid #c7d2fe", borderRadius: "6px", fontSize: "16px", fontWeight: "800", color: "#312e81", marginBottom: "10px" }}>
               Grand Total: ₹{totals.total.toFixed(2)}
@@ -380,6 +634,8 @@ function Receipt() {
             )}
           </div>
         </div>
+          </>
+        )}
 
         {/* ================= BANK DETAILS ================= */}
         <div
@@ -462,39 +718,51 @@ function Receipt() {
         </div>
       </div>
 
-      {/* Strict Single Page A4 Print CSS rules */}
+      {/* Multi-page A4 Print CSS rules */}
       <style>{`
         @media print {
-          @page { 
-            size: A4 portrait; 
-            margin: 0mm; 
+          @page {
+            size: A4 portrait;
+            margin: 10mm;
           }
-          html, body {
-            width: 210mm;
-            height: 297mm;
+          html, body, #root {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #fff !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
-            overflow: hidden !important;
+            overflow: visible !important;
           }
-          body * { visibility: hidden; }
-          #printable-receipt, #printable-receipt * { visibility: visible; }
-          #printable-receipt { 
-            position: absolute; 
-            left: 0; 
-            top: 0; 
-            width: 210mm !important; 
-            height: 297mm !important;
-            border: none !important; 
-            box-shadow: none !important; 
-            padding: 12mm 15mm !important;
+          body * { visibility: hidden !important; }
+          #printable-receipt, #printable-receipt * { visibility: visible !important; }
+          #printable-receipt {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
             margin: 0 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
-            page-break-after: avoid !important;
-            break-after: avoid !important;
+          }
+          #printable-receipt table thead {
+            display: table-header-group;
+          }
+          #printable-receipt table tfoot {
+            display: table-row-group;
+          }
+          #printable-receipt table tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
           }
           .print-badge {
             background-color: #4f46e5 !important;

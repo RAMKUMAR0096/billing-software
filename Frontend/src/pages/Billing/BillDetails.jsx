@@ -14,11 +14,14 @@ function BillDetails() {
     clientName: "",
     billNumber: "",
     billDate: "",
+    paymentStatus: "",
   });
 
   const [totals, setTotals] = useState({
     totalAmount: 0,
     totalGst: 0,
+    discount: 0,
+    localLoadingCharges: 0,
     total: 0,
     amountPaid: 0,
     pendingAmount: 0,
@@ -45,6 +48,7 @@ function BillDetails() {
         : data.bill.createdAt || data.bill.created_at
             ? String(data.bill.createdAt || data.bill.created_at).split('T')[0]
             : "",
+    paymentStatus: data.bill.payment_status || "Pending",
 });
 
           setItems((data.items || []).map(item => {
@@ -59,6 +63,7 @@ function BillDetails() {
               productName: item.productName || item.item_name || "",
               qty: item.quantity || 0,
               uom: item.uom || "Nos",
+              weightKg: Number(item.weight_kg || 0),
               price: item.unit_price || 0,
               gst: gstRate.toFixed(0),
               totalPrice: net,
@@ -72,10 +77,14 @@ function BillDetails() {
           const subTotal = Number(data.bill.sub_total || 0);
           const cgstTotal = Number(data.bill.cgst_total || 0);
           const sgstTotal = Number(data.bill.sgst_total || 0);
+          const discount = Number(data.bill.discount || 0);
+          const localLoadingCharges = Number(data.bill.local_loading_charges || 0);
 
           setTotals({
             totalAmount: subTotal,
             totalGst: cgstTotal + sgstTotal,
+            discount,
+            localLoadingCharges,
             total: grandTotal,
             amountPaid: totalPaid,
             pendingAmount: grandTotal - totalPaid,
@@ -97,6 +106,7 @@ function BillDetails() {
 
   return (
     <div className={`bill-details-page format-${printFormat}`}>
+      <div id="printable-bill-details">
       <div className="bill-details-header">
         <h1>Bill Details & Tax Print View ({billType.replace('_', ' ').toUpperCase()})</h1>
       </div>
@@ -116,6 +126,11 @@ function BillDetails() {
           <label>Bill Date</label>
           <input type="date" name="billDate" value={bill.billDate} readOnly />
         </div>
+
+        <div className="bill-field">
+          <label>Payment Status</label>
+          <input type="text" name="paymentStatus" value={bill.paymentStatus} readOnly />
+        </div>
       </div>
 
       <div className="items-section">
@@ -130,6 +145,7 @@ function BillDetails() {
                 <th>Product Name</th>
                 <th>Qty</th>
                 <th>UOM</th>
+                <th>Weight (Kg)</th>
                 <th>Price</th>
                 {isTaxable && <th>GST %</th>}
                 {isTaxable && <th>Net Amount</th>}
@@ -140,7 +156,7 @@ function BillDetails() {
             <tbody>
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={isTaxable ? "8" : "5"} style={{ textAlign: "center", padding: "15px" }}>No items found for this bill</td>
+                  <td colSpan={isTaxable ? "9" : "6"} style={{ textAlign: "center", padding: "15px" }}>No items found for this bill</td>
                 </tr>
               ) : (
                 items.map((item) => (
@@ -148,6 +164,7 @@ function BillDetails() {
                     <td><input type="text" value={item.productName} readOnly /></td>
                     <td><input type="number" value={item.qty} readOnly /></td>
                     <td><input type="text" value={item.uom} readOnly /></td>
+                    <td><input type="number" value={item.weightKg} readOnly /></td>
                     <td><input type="number" value={item.price} readOnly /></td>
                     {isTaxable && <td><input type="number" value={item.gst} readOnly /></td>}
                     {isTaxable && <td><input type="number" value={item.totalPrice} readOnly /></td>}
@@ -163,12 +180,10 @@ function BillDetails() {
 
       <div className="bill-bottom">
         <div className="amount-section">
-          {isTaxable && (
-            <div className="amount-field">
-              <label>Total Net Amount</label>
-              <input type="number" value={totals.totalAmount} readOnly />
-            </div>
-          )}
+          <div className="amount-field">
+            <label>{isTaxable ? "Total Net Amount" : "Sub Total"}</label>
+            <input type="number" value={totals.totalAmount} readOnly />
+          </div>
 
           {isTaxable && (
             <div className="amount-field">
@@ -176,6 +191,16 @@ function BillDetails() {
               <input type="number" value={totals.totalGst} readOnly />
             </div>
           )}
+
+          <div className="amount-field">
+            <label>Discount</label>
+            <input type="number" value={totals.discount} readOnly />
+          </div>
+
+          <div className="amount-field">
+            <label>Local / Loading Charges</label>
+            <input type="number" value={totals.localLoadingCharges} readOnly />
+          </div>
 
           <div className="amount-field">
             <label>Grand Total</label>
@@ -210,6 +235,7 @@ function BillDetails() {
           )}
         </div>
       </div>
+      </div>
 
       {/* Bottom Action Controls & Print Format Selector */}
  {/* Bottom Action Bar with Print Format & Print Button */}
@@ -224,14 +250,16 @@ function BillDetails() {
         <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
           <span style={{ fontSize: "14px", fontWeight: "600", color: "#334155" }}>Print Format:</span>
           <select 
+            value={printFormat}
+            onChange={(e) => setPrintFormat(e.target.value)}
             style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "14px", outline: "none" }}
           >
-            <option value="detailed">A4 Detailed Invoice</option>
+            <option value="a4">A4 Detailed Invoice</option>
             <option value="thermal">Thermal Receipt</option>
           </select>
 
           <button 
-            onClick={() => window.print()} 
+            onClick={() => navigate(`/receipt/${id || 1}`)} 
             style={{ padding: "10px 22px", background: "#007bff", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "14px", boxShadow: "0 4px 12px rgba(0, 123, 255, 0.3)" }}
           >
             Print Invoice
