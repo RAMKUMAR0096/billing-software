@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import "./Reports.css";
 
@@ -109,8 +110,10 @@ function SearchableSelect({
 }
 
 function Reports() {
+  const navigate = useNavigate();
   const [reportType, setReportType] = useState("billing");
   const [reportSearch, setReportSearch] = useState("Billing Report");
+  const [paymentStatus, setPaymentStatus] = useState("");
 
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -210,6 +213,10 @@ function Reports() {
 
     if (selectedCustomer) {
       params.append("customer_id", selectedCustomer);
+    }
+
+    if (paymentStatus) {
+      params.append("payment_status", paymentStatus);
     }
 
     const response = await api(
@@ -324,6 +331,7 @@ function Reports() {
     setCustomerSearch("");
     setSelectedCategory("");
     setCategorySearch("");
+    setPaymentStatus("");
 
     setReportData([]);
     setError("");
@@ -409,6 +417,14 @@ function Reports() {
   // FORMAT CURRENCY
   // ==============================
 
+  const overallGrandTotal = useMemo(() => {
+    return reportData.reduce((sum, item) => {
+      const value =
+        reportType === "billing" ? item.grand_total : item.net_amount;
+      return sum + Number(value || 0);
+    }, 0);
+  }, [reportData, reportType]);
+
   const formatAmount = (value) => {
     return Number(value || 0).toLocaleString("en-IN", {
       style: "currency",
@@ -437,7 +453,16 @@ const handlePrint = () => {
     return;
   }
 
-  window.print();
+  navigate(`/receipt/${reportType || "report"}?type=report`, {
+    state: {
+      reportType,
+      reportData,
+      overallGrandTotal,
+      fromDate,
+      toDate,
+      paymentStatus,
+    },
+  });
 };
 
 
@@ -450,18 +475,37 @@ const handlePrint = () => {
 
       <div className="reports-card">
 
-        <SearchableSelect
-          id="report-type-search"
-          label="Select Report"
-          placeholder="Search report..."
-          searchText={reportSearch}
-          selectedValue={reportType}
-          options={REPORT_OPTIONS}
-          onSearchChange={handleReportSearchInput}
-          onSelect={(option) => handleReportChange(option.value, option.label)}
-          emptyMessage="No matching report found."
-          className="report-type-field"
-        />
+        <div className="report-top-filters">
+
+          <SearchableSelect
+            id="report-type-search"
+            label="Select Report"
+            placeholder="Search report..."
+            searchText={reportSearch}
+            selectedValue={reportType}
+            options={REPORT_OPTIONS}
+            onSearchChange={handleReportSearchInput}
+            onSelect={(option) => handleReportChange(option.value, option.label)}
+            emptyMessage="No matching report found."
+            className="report-type-field"
+          />
+
+          {reportType === "billing" && (
+            <div className="report-status-field">
+              <label htmlFor="payment-status-select">Payment Status</label>
+              <select
+                id="payment-status-select"
+                value={paymentStatus}
+                onChange={(e) => setPaymentStatus(e.target.value)}
+              >
+                <option value="">Select All</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+              </select>
+            </div>
+          )}
+
+        </div>
 
         {/* BILLING CUSTOMER SEARCHABLE INPUT */}
 
@@ -598,9 +642,11 @@ const handlePrint = () => {
                     <th>Date</th>
                     <th>Customer</th>
                     <th>Subtotal</th>
-                    <th>Extra Charges</th>
-                    <th>GST</th>
+                    <th>Local / Loading Charges</th>
+                    <th>Discount</th>
                     <th>Grand Total</th>
+                    <th>Payment Status</th>
+                    {/* <th className="no-print">Action</th> */}
                   </tr>
 
                 ) : (
@@ -614,6 +660,7 @@ const handlePrint = () => {
                     <th>Amount</th>
                     <th>TDS</th>
                     <th>Net Amount</th>
+                    {/* <th className="no-print">Action</th> */}
                   </tr>
 
                 )}
@@ -646,22 +693,36 @@ const handlePrint = () => {
                       </td>
 
                       <td>
-                        {formatAmount(item.subtotal)}
+                        {formatAmount(item.sub_total ?? item.subtotal)}
                       </td>
 
                       <td>
-                        {formatAmount(item.extra_charges)}
+                        {formatAmount(item.local_loading_charges)}
                       </td>
 
                       <td>
-                        {formatAmount(
-                          item.total_gst || item.gst_amount
-                        )}
+                        {formatAmount(item.discount)}
                       </td>
 
                       <td>
                         {formatAmount(item.grand_total)}
                       </td>
+
+                      <td>
+                        {item.payment_status || "Pending"}
+                      </td>
+
+                      {/* <td className="no-print">
+                        {(item.bill_id || item.id) && (
+                          <button
+                            type="button"
+                            className="report-row-print-btn"
+                            onClick={() => navigate(`/receipt/${item.bill_id || item.id}`)}
+                          >
+                            Print
+                          </button>
+                        )}
+                      </td> */}
 
                     </tr>
 
@@ -701,6 +762,22 @@ const handlePrint = () => {
                         {formatAmount(item.net_amount)}
                       </td>
 
+                      {/* <td className="no-print">
+                        {item.expense_id && (
+                          <button
+                            type="button"
+                            className="report-row-print-btn"
+                            onClick={() =>
+                              navigate(`/receipt/${item.expense_id}?type=expense`, {
+                                state: { expense: item },
+                              })
+                            }
+                          >
+                            Print
+                          </button>
+                        )}
+                      </td> */}
+
                     </tr>
 
                   )
@@ -708,6 +785,31 @@ const handlePrint = () => {
                 ))}
 
               </tbody>
+
+              <tfoot>
+                {reportType === "billing" ? (
+                  <tr className="report-total-row">
+                    <td colSpan={6} className="report-total-label">
+                      Overall Grand Total
+                    </td>
+                    <td className="report-total-value">
+                      {formatAmount(overallGrandTotal)}
+                    </td>
+                    <td></td>
+                    <td className="no-print"></td>
+                  </tr>
+                ) : (
+                  <tr className="report-total-row">
+                    <td colSpan={7} className="report-total-label">
+                      Overall Net Amount
+                    </td>
+                    <td className="report-total-value">
+                      {formatAmount(overallGrandTotal)}
+                    </td>
+                    <td className="no-print"></td>
+                  </tr>
+                )}
+              </tfoot>
 
             </table>
 

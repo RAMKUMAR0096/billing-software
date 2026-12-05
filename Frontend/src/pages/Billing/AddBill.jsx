@@ -216,7 +216,8 @@ function AddBill() {
   const [inventoryItems, setInventoryItems] = useState([]);
   const [activeProductIndex, setActiveProductIndex] = useState(null);
   const [productSearchQueries, setProductSearchQueries] = useState({});
-  const [extraCharges, setExtraCharges] = useState("0");
+  const [localLoadingCharges, setLocalLoadingCharges] = useState("0");
+  const [discount, setDiscount] = useState("0");
 
   const [form, setForm] = useState({
     customer_id: "",
@@ -509,8 +510,15 @@ const totalAmount = filledItems.reduce(
   0
 );
   const totalGST = 0;
-  const extraChargesAmount = Math.max(0, Number(extraCharges) || 0);
-  const grandTotal = totalAmount + totalGST + extraChargesAmount;
+  const discountPercent = Math.max(0, Number(discount) || 0);
+  const discountAmount = Number(
+    (((totalAmount + totalGST) * discountPercent) / 100).toFixed(2)
+  );
+  const localLoadingChargesAmount = Math.max(0, Number(localLoadingCharges) || 0);
+  const grandTotal = Math.max(
+    0,
+    Number((totalAmount + totalGST - discountAmount + localLoadingChargesAmount).toFixed(2))
+  );
 
   // Save bill.
   const handleSaveBill = async () => {
@@ -598,13 +606,25 @@ const totalAmount = filledItems.reduce(
       return;
     }
 
+    if (!Number.isFinite(Number(localLoadingCharges)) || Number(localLoadingCharges) < 0) {
+      toast.warning("Local / loading charges must be a valid non-negative amount.");
+      return;
+    }
+
+    if (!Number.isFinite(Number(discount)) || Number(discount) < 0 || Number(discount) > 100) {
+      toast.warning("Discount percentage must be between 0 and 100.");
+      return;
+    }
+
     try {
       const response = await api("/api/bills", {
         method: "POST",
         body: JSON.stringify({
           customer_id: billCustomerId,
           bill_type: "without_gst",
-          extra_charges: Number(extraCharges) || 0,
+          local_loading_charges: localLoadingChargesAmount,
+          discount_percent: discountPercent,
+          discount: discountAmount,
           items: filledItems.map((item) => ({
             item_id: item.item_id,
             quantity: Number(item.qty),
@@ -981,20 +1001,37 @@ const totalAmount = filledItems.reduce(
             <strong>₹ {totalAmount.toFixed(2)}</strong>
           </div>
 
-          <div className="summary-row">
+          {/* <div className="summary-row">
             <span>GST</span>
             <strong>₹ {totalGST.toFixed(2)}</strong>
+          </div> */}
+
+          <div className="summary-row">
+            <label htmlFor="discount">
+              Discount (%) {discountAmount > 0 ? `(- ₹ ${discountAmount.toFixed(2)})` : ""}
+            </label>
+            <input
+              id="discount"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              placeholder="Enter discount %"
+            />
           </div>
 
           <div className="summary-row">
-            <label htmlFor="extraCharges">Extra Charges</label>
+            <label htmlFor="localLoadingCharges">Local / Loading Charges</label>
             <input
-              id="extraCharges"
+              id="localLoadingCharges"
               type="number"
+              min="0"
               step="0.01"
-              value={extraCharges}
-              onChange={(e) => setExtraCharges(e.target.value)}
-              placeholder="Enter extra charges"
+              value={localLoadingCharges}
+              onChange={(e) => setLocalLoadingCharges(e.target.value)}
+              placeholder="Enter local / loading charges"
             />
           </div>
 

@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const app = require('./src/app');
 const { sequelize } = require('./src/models');
+const ensureBillingColumns = require('./src/utils/ensureBillingColumns');
 
 const PORT = process.env.PORT || 3000;
 console.log(PORT)
@@ -16,6 +17,8 @@ async function start() {
     await sequelize.sync();
     console.log('Database tables synchronized');
 }
+
+        await ensureBillingColumns(sequelize);
 
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);

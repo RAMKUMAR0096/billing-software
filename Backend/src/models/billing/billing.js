@@ -40,11 +40,16 @@ const Billing = sequelize.define('billing', {
         type: DataTypes.STRING(50),
         allowNull: true
     },
-    extra_charges: {
-    type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
-    defaultValue: 0,
-},
+    local_loading_charges: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: false,
+        defaultValue: 0,
+    },
+    discount: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: false,
+        defaultValue: 0,
+    },
 bill_number: {
     type: DataTypes.STRING(20),
     allowNull: true,

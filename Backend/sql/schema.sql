@@ -115,6 +115,8 @@ CREATE TABLE IF NOT EXISTS billing (
     sub_total DECIMAL(12,2) NULL,
     cgst_total DECIMAL(12,2) NULL,
     sgst_total DECIMAL(12,2) NULL,
+    local_loading_charges DECIMAL(10,2) NOT NULL DEFAULT 0,
+    discount DECIMAL(10,2) NOT NULL DEFAULT 0,
     grand_total DECIMAL(12,2) NULL,
     bill_type VARCHAR(50) NULL,
     payment_status VARCHAR(50) NULL,
