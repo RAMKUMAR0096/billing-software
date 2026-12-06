@@ -17,12 +17,6 @@ function Sidebar() {
   return (
     <aside className="sidebar">
 
-      <div className="sidebar-logo">
-        <img
-          src="/transportx-logo.png"
-          alt="TransportX Logo"
-        />
-      </div>
 
       <nav>
 
