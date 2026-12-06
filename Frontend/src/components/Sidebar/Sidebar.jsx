@@ -63,9 +63,9 @@ function Sidebar() {
                 Meta Data
               </NavLink>
 
-              <NavLink to="/referencenumber">
+              {/* <NavLink to="/referencenumber">
                 Reference Number
-              </NavLink>
+              </NavLink> */}
 
             </div>
 
