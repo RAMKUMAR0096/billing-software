@@ -18,7 +18,10 @@ function Sidebar() {
     <aside className="sidebar">
 
       <div className="sidebar-logo">
-        BILLING
+        <img
+          src="/transportx-logo.png"
+          alt="TransportX Logo"
+        />
       </div>
 
       <nav>

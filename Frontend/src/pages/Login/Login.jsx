@@ -40,7 +40,12 @@ function Login() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <h1>Billing</h1>
+        <div className="login-logo">
+          <img
+            src="/transportx-logo.png"
+            alt="TransportX Logo"
+          />
+        </div>
 
         <p className="login-subtitle">
           Login to your account
