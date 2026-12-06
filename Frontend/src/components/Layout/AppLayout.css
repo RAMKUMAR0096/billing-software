@@ -1,17 +1,23 @@
+
 .app-layout {
   display: flex;
   min-height: 100vh;
+  width: 100%;
 }
 
 .app-content-wrapper {
   flex: 1;
   min-width: 0;
   min-height: 100vh;
+  margin-left: 250px;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
 }
 
 .app-content {
   flex: 1;
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
