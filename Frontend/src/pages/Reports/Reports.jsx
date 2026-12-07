@@ -120,11 +120,14 @@ function Reports() {
 
   // Dropdown data
   const [customers, setCustomers] = useState([]);
+  const [companies, setCompanies] = useState([]);
   const [categories, setCategories] = useState([]);
 
   // Selected dropdown values
-  const [selectedCustomer, setSelectedCustomer] = useState("");
-  const [customerSearch, setCustomerSearch] = useState("");
+  const [selectedFromCustomer, setSelectedFromCustomer] = useState("");
+  const [fromCustomerSearch, setFromCustomerSearch] = useState("");
+  const [selectedToCompany, setSelectedToCompany] = useState("");
+  const [toCompanySearch, setToCompanySearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
 
@@ -156,6 +159,26 @@ function Reports() {
     setError(error.message);
   }
 };
+
+  // ==============================
+  // LOAD COMPANY DROPDOWN
+  // ==============================
+
+  const loadCompanies = async () => {
+    try {
+      const response = await api("/api/reports/companies");
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to load companies");
+      }
+
+      setCompanies(Array.isArray(result.data) ? result.data : []);
+    } catch (error) {
+      console.error("Company loading error:", error);
+      setError(error.message);
+    }
+  };
 
   // ==============================
   // LOAD EXPENSE CATEGORIES
@@ -192,6 +215,7 @@ function Reports() {
 
       await Promise.all([
         loadCustomers(),
+        loadCompanies(),
         loadCategories(),
       ]);
 
@@ -211,8 +235,12 @@ function Reports() {
     if (fromDate) params.append("fromDate", fromDate);
     if (toDate) params.append("toDate", toDate);
 
-    if (selectedCustomer) {
-      params.append("customer_id", selectedCustomer);
+    if (selectedFromCustomer) {
+      params.append("from_customer_id", selectedFromCustomer);
+    }
+
+    if (selectedToCompany) {
+      params.append("company_name", selectedToCompany);
     }
 
     if (paymentStatus) {
@@ -283,11 +311,20 @@ function Reports() {
 
       if (
         reportType === "billing" &&
-        customerSearch.trim() &&
-        customerSearch.trim().toLowerCase() !== "all customers" &&
-        !selectedCustomer
+        fromCustomerSearch.trim() &&
+        fromCustomerSearch.trim().toLowerCase() !== "all customers" &&
+        !selectedFromCustomer
       ) {
-        throw new Error("Please select a valid customer");
+        throw new Error("Please select a valid From Customer");
+      }
+
+      if (
+        reportType === "billing" &&
+        toCompanySearch.trim() &&
+        toCompanySearch.trim().toLowerCase() !== "all companies" &&
+        !selectedToCompany
+      ) {
+        throw new Error("Please select a valid To Company");
       }
 
       if (
@@ -327,8 +364,10 @@ function Reports() {
       setReportSearch(label);
     }
 
-    setSelectedCustomer("");
-    setCustomerSearch("");
+    setSelectedFromCustomer("");
+    setFromCustomerSearch("");
+    setSelectedToCompany("");
+    setToCompanySearch("");
     setSelectedCategory("");
     setCategorySearch("");
     setPaymentStatus("");
@@ -348,6 +387,17 @@ function Reports() {
       })),
     ],
     [customers]
+  );
+
+  const companyOptions = useMemo(
+    () => [
+      { value: "", label: "All Companies" },
+      ...companies.map((company) => ({
+        value: company.company_name,
+        label: company.company_name,
+      })),
+    ],
+    [companies]
   );
 
   const categoryOptions = useMemo(
@@ -381,11 +431,11 @@ function Reports() {
     }
   };
 
-  const handleCustomerSearchInput = (value) => {
-    setCustomerSearch(value);
+  const handleFromCustomerSearchInput = (value) => {
+    setFromCustomerSearch(value);
     const normalized = value.trim().toLowerCase();
     if (!normalized || normalized === "all customers") {
-      setSelectedCustomer("");
+      setSelectedFromCustomer("");
       return;
     }
 
@@ -395,7 +445,22 @@ function Reports() {
       const label = code ? `${name} (${code})` : name;
       return name === normalized || label === normalized;
     });
-    setSelectedCustomer(exactMatch ? String(exactMatch.customer_id) : "");
+    setSelectedFromCustomer(exactMatch ? String(exactMatch.customer_id) : "");
+  };
+
+  const handleToCompanySearchInput = (value) => {
+    setToCompanySearch(value);
+    const normalized = value.trim().toLowerCase();
+    if (!normalized || normalized === "all companies") {
+      setSelectedToCompany("");
+      return;
+    }
+
+    const exactMatch = companies.find(
+      (company) =>
+        String(company.company_name || "").trim().toLowerCase() === normalized
+    );
+    setSelectedToCompany(exactMatch ? exactMatch.company_name : "");
   };
 
   const handleCategorySearchInput = (value) => {
@@ -507,25 +572,44 @@ const handlePrint = () => {
 
         </div>
 
-        {/* BILLING CUSTOMER SEARCHABLE INPUT */}
+        {/* BILLING FROM (CUSTOMER) & TO (COMPANY) SEARCHABLE INPUTS */}
 
         {reportType === "billing" && (
-          <SearchableSelect
-            id="billing-customer-search"
-            label="Customer Name"
-            placeholder="Type to search customer..."
-            searchText={customerSearch}
-            selectedValue={selectedCustomer}
-            options={customerOptions}
-            onSearchChange={handleCustomerSearchInput}
-            onSelect={(option) => {
-              setSelectedCustomer(option.value);
-              setCustomerSearch(option.value ? option.label : "");
-            }}
-            disabled={dropdownLoading}
-            emptyMessage="No matching customer found."
-            className="report-single-filter"
-          />
+          <div className="report-customer-filters">
+            <SearchableSelect
+              id="billing-from-customer-search"
+              label="From (Customer Name)"
+              placeholder="Type to search customer..."
+              searchText={fromCustomerSearch}
+              selectedValue={selectedFromCustomer}
+              options={customerOptions}
+              onSearchChange={handleFromCustomerSearchInput}
+              onSelect={(option) => {
+                setSelectedFromCustomer(option.value);
+                setFromCustomerSearch(option.value ? option.label : "");
+              }}
+              disabled={dropdownLoading}
+              emptyMessage="No matching customer found."
+              className="report-pair-filter"
+            />
+
+            <SearchableSelect
+              id="billing-to-company-search"
+              label="To (Company Name)"
+              placeholder="Type to search company..."
+              searchText={toCompanySearch}
+              selectedValue={selectedToCompany}
+              options={companyOptions}
+              onSearchChange={handleToCompanySearchInput}
+              onSelect={(option) => {
+                setSelectedToCompany(option.value);
+                setToCompanySearch(option.value ? option.label : "");
+              }}
+              disabled={dropdownLoading}
+              emptyMessage="No matching company found."
+              className="report-pair-filter"
+            />
+          </div>
         )}
 
         {/* EXPENSE CATEGORY SEARCHABLE INPUT */}
