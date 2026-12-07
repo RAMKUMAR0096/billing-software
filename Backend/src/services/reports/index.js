@@ -4,12 +4,71 @@ const { Op } = require("sequelize");
 const {
   Billing,
   Customer,
+  CompanyMaster,
   Expense,
   ExpenseCategory
 } = require("../../models");
 
+async function getReportCompanies() {
+  const [masterCompanies, customerCompanies] = await Promise.all([
+    CompanyMaster.findAll({
+      where: { status: 1 },
+      attributes: ["company_id", "company_name"],
+      order: [["company_name", "ASC"]],
+    }),
+    Customer.findAll({
+      where: {
+        company_name: {
+          [Op.and]: [{ [Op.ne]: null }, { [Op.ne]: "" }],
+        },
+      },
+      attributes: ["company_name"],
+      group: ["company_name"],
+      order: [["company_name", "ASC"]],
+    }),
+  ]);
+
+  const seen = new Set();
+  const companies = [];
+
+  for (const company of masterCompanies) {
+    const name = String(company.company_name || "").trim();
+    const key = name.toLowerCase();
+    if (name && !seen.has(key)) {
+      seen.add(key);
+      companies.push({
+        company_id: company.company_id,
+        company_name: name,
+      });
+    }
+  }
+
+  for (const customer of customerCompanies) {
+    const name = String(customer.company_name || "").trim();
+    const key = name.toLowerCase();
+    if (name && !seen.has(key)) {
+      seen.add(key);
+      companies.push({
+        company_id: null,
+        company_name: name,
+      });
+    }
+  }
+
+  companies.sort((a, b) => a.company_name.localeCompare(b.company_name));
+  return companies;
+}
+
 async function getBillingReport(filters = {}) {
-  const { fromDate, toDate, customer_id, payment_status } = filters;
+  const {
+    fromDate,
+    toDate,
+    customer_id,
+    from_customer_id,
+    company_name,
+    to_company,
+    payment_status,
+  } = filters;
 
   const where = {};
 
@@ -26,15 +85,32 @@ async function getBillingReport(filters = {}) {
     }
   }
 
-  // Customer dropdown filter
-  if (customer_id) {
-    const id = Number(customer_id);
+  // From (Customer Name) filter
+  const effectiveCustomerId = from_customer_id || customer_id;
+  if (effectiveCustomerId) {
+    const id = Number(effectiveCustomerId);
 
     if (!Number.isInteger(id) || id <= 0) {
       throw new Error("Invalid customer selected");
     }
 
     where.customer_id = id;
+  }
+
+  // To (Company Name) filter on Customer
+  const effectiveCompany = String(company_name || to_company || "").trim();
+  const customerInclude = {
+    model: Customer,
+    as: "customer",
+  };
+
+  if (effectiveCompany) {
+    customerInclude.where = {
+      company_name: {
+        [Op.like]: `%${effectiveCompany}%`,
+      },
+    };
+    customerInclude.required = true;
   }
 
   // Payment status dropdown filter
@@ -57,12 +133,7 @@ async function getBillingReport(filters = {}) {
 
   return Billing.findAll({
     where,
-    include: [
-      {
-        model: Customer,
-        as: "customer"
-      }
-    ],
+    include: [customerInclude],
     order: [["bill_date", "DESC"]]
   });
 }
@@ -109,6 +180,7 @@ async function getExpensesReport(filters = {}) {
 }
 
 module.exports = {
+  getReportCompanies,
   getBillingReport,
   getExpensesReport
 };

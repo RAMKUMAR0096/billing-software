@@ -43,6 +43,13 @@ const loginLimiter = rateLimit({
     legacyHeaders: false,
     message: { success: false, error: 'Too many login attempts, please try again later' }
 });
+app.get('/',(req, res)=>{
+    return res.status(200).json({
+        message : "Server is running",
+        success : true,
+        error : false,
+    })
+})
 
 app.use('/api/login', loginLimiter);
 app.use('/api', apiLimiter);

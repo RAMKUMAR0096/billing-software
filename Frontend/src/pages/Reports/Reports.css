@@ -298,6 +298,14 @@
   color: #334155;
 }
 
+.report-customer-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 350px));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.report-pair-filter.report-searchable-field label,
 .report-single-filter.report-searchable-field label {
   font-size: 13px;
   color: #475569;
@@ -418,7 +426,8 @@
     max-width: 100%;
   }
 
-  .report-filters {
+  .report-filters,
+  .report-customer-filters {
     grid-template-columns: 1fr;
     gap: 14px;
   }

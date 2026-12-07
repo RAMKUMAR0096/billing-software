@@ -2,6 +2,15 @@
 const reportService = require("../../services/reports");
 const asyncHandler = require("../../utils/asyncHandler");
 
+const reportCompanies = asyncHandler(async (req, res) => {
+  const data = await reportService.getReportCompanies();
+
+  res.json({
+    success: true,
+    data
+  });
+});
+
 const billingReport = asyncHandler(async (req, res) => {
   const data = await reportService.getBillingReport(req.query);
 
@@ -21,6 +30,7 @@ const expensesReport = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  reportCompanies,
   billingReport,
   expensesReport
 };
