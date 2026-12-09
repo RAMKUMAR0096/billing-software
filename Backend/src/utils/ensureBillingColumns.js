@@ -23,6 +23,13 @@ async function ensureBillingColumns(sequelize) {
             defaultValue: 0,
         });
     }
+
+    if (!table.invoice_number) {
+        await queryInterface.addColumn('billing', 'invoice_number', {
+            type: DataTypes.STRING(50),
+            allowNull: true,
+        });
+    }
 }
 
 module.exports = ensureBillingColumns;

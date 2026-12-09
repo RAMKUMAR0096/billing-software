@@ -65,6 +65,7 @@ async function getBillingReport(filters = {}) {
     toDate,
     customer_id,
     from_customer_id,
+    to_customer_id,
     company_name,
     to_company,
     payment_status,
@@ -85,16 +86,34 @@ async function getBillingReport(filters = {}) {
     }
   }
 
-  // From (Customer Name) filter
-  const effectiveCustomerId = from_customer_id || customer_id;
-  if (effectiveCustomerId) {
-    const id = Number(effectiveCustomerId);
+  // From / To (Customer Name) filter
+  const customerIds = [];
+
+  const effectiveFromId = from_customer_id || customer_id;
+  if (effectiveFromId) {
+    const id = Number(effectiveFromId);
 
     if (!Number.isInteger(id) || id <= 0) {
       throw new Error("Invalid customer selected");
     }
 
-    where.customer_id = id;
+    customerIds.push(id);
+  }
+
+  if (to_customer_id) {
+    const id = Number(to_customer_id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Invalid To customer selected");
+    }
+
+    customerIds.push(id);
+  }
+
+  if (customerIds.length === 1) {
+    where.customer_id = customerIds[0];
+  } else if (customerIds.length > 1) {
+    where.customer_id = { [Op.in]: customerIds };
   }
 
   // To (Company Name) filter on Customer

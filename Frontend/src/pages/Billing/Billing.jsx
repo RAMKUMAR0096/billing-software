@@ -473,14 +473,6 @@ const filteredBills = bills.filter((bill) => {
         </button>
 
         <button
-          className="action-icon delete"
-          title="Delete"
-          onClick={() => handleDeleteBill(bill)}
-        >
-          <Trash2 size={16} />
-        </button>
-
-        <button
           className="action-icon receipt"
           title="Receipt"
           onClick={() => navigate(`/receipt/${bill.id}`)}
@@ -494,6 +486,14 @@ const filteredBills = bills.filter((bill) => {
           onClick={() => handlePayment(bill)}
         >
           <CreditCard size={16} />
+        </button>
+
+        <button
+          className="action-icon delete"
+          title="Delete"
+          onClick={() => handleDeleteBill(bill)}
+        >
+          <Trash2 size={16} />
         </button>
       </>
     )}
