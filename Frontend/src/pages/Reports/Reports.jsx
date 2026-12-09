@@ -126,8 +126,8 @@ function Reports() {
   // Selected dropdown values
   const [selectedFromCustomer, setSelectedFromCustomer] = useState("");
   const [fromCustomerSearch, setFromCustomerSearch] = useState("");
-  const [selectedToCompany, setSelectedToCompany] = useState("");
-  const [toCompanySearch, setToCompanySearch] = useState("");
+  const [selectedToCustomer, setSelectedToCustomer] = useState("");
+  const [toCustomerSearch, setToCustomerSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
 
@@ -239,8 +239,8 @@ function Reports() {
       params.append("from_customer_id", selectedFromCustomer);
     }
 
-    if (selectedToCompany) {
-      params.append("company_name", selectedToCompany);
+    if (selectedToCustomer) {
+      params.append("to_customer_id", selectedToCustomer);
     }
 
     if (paymentStatus) {
@@ -320,11 +320,11 @@ function Reports() {
 
       if (
         reportType === "billing" &&
-        toCompanySearch.trim() &&
-        toCompanySearch.trim().toLowerCase() !== "all companies" &&
-        !selectedToCompany
+        toCustomerSearch.trim() &&
+        toCustomerSearch.trim().toLowerCase() !== "all customers" &&
+        !selectedToCustomer
       ) {
-        throw new Error("Please select a valid To Company");
+        throw new Error("Please select a valid To Customer");
       }
 
       if (
@@ -366,8 +366,8 @@ function Reports() {
 
     setSelectedFromCustomer("");
     setFromCustomerSearch("");
-    setSelectedToCompany("");
-    setToCompanySearch("");
+    setSelectedToCustomer("");
+    setToCustomerSearch("");
     setSelectedCategory("");
     setCategorySearch("");
     setPaymentStatus("");
@@ -448,19 +448,21 @@ function Reports() {
     setSelectedFromCustomer(exactMatch ? String(exactMatch.customer_id) : "");
   };
 
-  const handleToCompanySearchInput = (value) => {
-    setToCompanySearch(value);
+  const handleToCustomerSearchInput = (value) => {
+    setToCustomerSearch(value);
     const normalized = value.trim().toLowerCase();
-    if (!normalized || normalized === "all companies") {
-      setSelectedToCompany("");
+    if (!normalized || normalized === "all customers") {
+      setSelectedToCustomer("");
       return;
     }
 
-    const exactMatch = companies.find(
-      (company) =>
-        String(company.company_name || "").trim().toLowerCase() === normalized
-    );
-    setSelectedToCompany(exactMatch ? exactMatch.company_name : "");
+    const exactMatch = customers.find((customer) => {
+      const name = String(customer.customer_name || "").trim().toLowerCase();
+      const code = String(customer.customer_code || "").trim().toLowerCase();
+      const label = code ? `${name} (${code})` : name;
+      return name === normalized || label === normalized;
+    });
+    setSelectedToCustomer(exactMatch ? String(exactMatch.customer_id) : "");
   };
 
   const handleCategorySearchInput = (value) => {
@@ -594,19 +596,19 @@ const handlePrint = () => {
             />
 
             <SearchableSelect
-              id="billing-to-company-search"
-              label="To (Company Name)"
-              placeholder="Type to search company..."
-              searchText={toCompanySearch}
-              selectedValue={selectedToCompany}
-              options={companyOptions}
-              onSearchChange={handleToCompanySearchInput}
+              id="billing-to-customer-search"
+              label="To (Customer Name)"
+              placeholder="Type to search customer..."
+              searchText={toCustomerSearch}
+              selectedValue={selectedToCustomer}
+              options={customerOptions}
+              onSearchChange={handleToCustomerSearchInput}
               onSelect={(option) => {
-                setSelectedToCompany(option.value);
-                setToCompanySearch(option.value ? option.label : "");
+                setSelectedToCustomer(option.value);
+                setToCustomerSearch(option.value ? option.label : "");
               }}
               disabled={dropdownLoading}
-              emptyMessage="No matching company found."
+              emptyMessage="No matching customer found."
               className="report-pair-filter"
             />
           </div>

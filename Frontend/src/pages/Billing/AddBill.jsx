@@ -223,6 +223,7 @@ function AddBill() {
     customer_id: "",
     fromCustomer: "VETRIVELVAN TRANSPORT",
     billNumber: "",
+    invoiceNumber: "",
     billDate: new Date().toLocaleDateString("en-GB"),
   });
 
@@ -510,14 +511,12 @@ const totalAmount = filledItems.reduce(
   0
 );
   const totalGST = 0;
-  const discountPercent = Math.max(0, Number(discount) || 0);
-  const discountAmount = Number(
-    (((totalAmount + totalGST) * discountPercent) / 100).toFixed(2)
-  );
+  const discountAmount = Math.max(0, Number(discount) || 0);
   const localLoadingChargesAmount = Math.max(0, Number(localLoadingCharges) || 0);
+  const totalBeforeDiscount = totalAmount + totalGST + localLoadingChargesAmount;
   const grandTotal = Math.max(
     0,
-    Number((totalAmount + totalGST - discountAmount + localLoadingChargesAmount).toFixed(2))
+    Number((totalBeforeDiscount - discountAmount).toFixed(2))
   );
 
   // Save bill.
@@ -606,13 +605,24 @@ const totalAmount = filledItems.reduce(
       return;
     }
 
+    const trimmedInvoiceNumber = String(form.invoiceNumber || "").trim();
+    if (!trimmedInvoiceNumber) {
+      toast.warning("Please enter an Invoice Number.");
+      return;
+    }
+
     if (!Number.isFinite(Number(localLoadingCharges)) || Number(localLoadingCharges) < 0) {
       toast.warning("Local / loading charges must be a valid non-negative amount.");
       return;
     }
 
-    if (!Number.isFinite(Number(discount)) || Number(discount) < 0 || Number(discount) > 100) {
-      toast.warning("Discount percentage must be between 0 and 100.");
+    if (!Number.isFinite(Number(discount)) || Number(discount) < 0) {
+      toast.warning("Discount must be a valid non-negative amount.");
+      return;
+    }
+
+    if (discountAmount > totalBeforeDiscount) {
+      toast.warning("Discount cannot exceed the total bill amount.");
       return;
     }
 
@@ -622,8 +632,8 @@ const totalAmount = filledItems.reduce(
         body: JSON.stringify({
           customer_id: billCustomerId,
           bill_type: "without_gst",
+          invoice_number: trimmedInvoiceNumber,
           local_loading_charges: localLoadingChargesAmount,
-          discount_percent: discountPercent,
           discount: discountAmount,
           items: filledItems.map((item) => ({
             item_id: item.item_id,
@@ -792,6 +802,21 @@ const totalAmount = filledItems.reduce(
             </div>
 
             <div className="form-field">
+              <label htmlFor="invoiceNumber">
+                Invoice Number <span style={{ color: "#dc2626" }}>*</span>
+              </label>
+              <input
+                id="invoiceNumber"
+                type="text"
+                name="invoiceNumber"
+                value={form.invoiceNumber}
+                onChange={handleFormChange}
+                placeholder="Enter invoice number"
+                required
+              />
+            </div>
+
+            <div className="form-field">
               <label>Bill Date</label>
               <input
                 type="date"
@@ -817,8 +842,8 @@ const totalAmount = filledItems.reduce(
                   <th>Product Name &amp; Code</th>
                   <th>Qty</th>
                   <th>UOM</th>
-                  <th>Price</th>
                   <th>Weight (Kg)</th>
+                  <th>Price</th>
                   <th>Total Price</th>
                   <th>Action</th>
                 </tr>
@@ -943,6 +968,23 @@ const totalAmount = filledItems.reduce(
                           ))}
                         </select>
                       </td>
+                      
+
+                      <td>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={item.kg ?? ""}
+                          onChange={(e) =>
+                            handleItemChange(
+                              index,
+                              "kg",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </td>
 
                       <td>
                         <input
@@ -960,21 +1002,7 @@ const totalAmount = filledItems.reduce(
                         />
                       </td>
 
-                      <td>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={item.kg ?? "0"}
-                          onChange={(e) =>
-                            handleItemChange(
-                              index,
-                              "kg",
-                              e.target.value
-                            )
-                          }
-                        />
-                      </td>
+                      
 
                       <td>₹ {getItemTotal(item).toFixed(2)}</td>
 
@@ -1007,18 +1035,15 @@ const totalAmount = filledItems.reduce(
           </div> */}
 
           <div className="summary-row">
-            <label htmlFor="discount">
-              Discount (%) {discountAmount > 0 ? `(- ₹ ${discountAmount.toFixed(2)})` : ""}
-            </label>
+            <label htmlFor="discount">Discount (₹)</label>
             <input
               id="discount"
               type="number"
               min="0"
-              max="100"
               step="0.01"
               value={discount}
               onChange={(e) => setDiscount(e.target.value)}
-              placeholder="Enter discount %"
+              placeholder="Enter discount amount"
             />
           </div>
 
