@@ -34,6 +34,7 @@ async function listBills(query = {}) {
     status: Number(bill.status),
     bill_date: bill.bill_date || bill.createdAt || bill.created_at || null,
                 bill_number: bill.bill_number,
+                invoice_number: bill.invoice_number,
                 customer_name: bill.customer?.customer_name || 'Walk-in',
                 total_amount: bill.grand_total,
                 local_loading_charges: bill.local_loading_charges,
@@ -104,6 +105,7 @@ async function getBillById(id) {
     bill: {
         bill_id: plain.bill_id,
         bill_number: plain.bill_number,
+        invoice_number: plain.invoice_number,
         bill_date: plain.bill_date || plain.createdAt || plain.created_at || null,
         sub_total: plain.sub_total,
         cgst_total: plain.cgst_total,
@@ -133,10 +135,16 @@ async function createBill(body) {
         customer_id,
         items,
         bill_type,
+        invoice_number,
         local_loading_charges = 0,
         discount = 0,
         discount_percent,
     } = body;
+
+    const trimmedInvoiceNumber = String(invoice_number || '').trim();
+    if (!trimmedInvoiceNumber) {
+        throw new Error('Invoice number is required');
+    }
 
     const selectedBillType = bill_type || 'with_gst';
 
@@ -199,6 +207,7 @@ async function createBill(body) {
         sub_total,
         cgst_total,
         sgst_total,
+        invoice_number: trimmedInvoiceNumber,
         local_loading_charges: localLoadingCharges,
         discount: discountAmount,
         grand_total,
@@ -228,6 +237,7 @@ await transaction.commit();
 return {
     bill_id: bill.bill_id,
     bill_number: billNumber,
+    invoice_number: trimmedInvoiceNumber,
     local_loading_charges: localLoadingCharges,
     discount: discountAmount,
     grand_total,

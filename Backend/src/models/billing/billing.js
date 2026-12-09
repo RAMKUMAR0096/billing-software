@@ -55,6 +55,10 @@ bill_number: {
     allowNull: true,
     unique: true,
 },
+invoice_number: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+},
 deleted_by: {
     type: DataTypes.INTEGER,
     allowNull: true

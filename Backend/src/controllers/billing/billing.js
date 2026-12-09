@@ -21,6 +21,7 @@ const create = asyncHandler(async (req, res) => {
         success: true,
         bill_id: result.bill_id,
         bill_number: result.bill_number,
+        invoice_number: result.invoice_number,
         local_loading_charges: result.local_loading_charges,
         discount: result.discount,
         grand_total: result.grand_total
